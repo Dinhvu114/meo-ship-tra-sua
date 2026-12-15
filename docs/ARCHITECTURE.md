@@ -123,3 +123,20 @@ public class AudioManager : MonoBehaviour { } // generates placeholder SFX/BGM p
 Main Camera (ortho size 8, CameraFollow) · Player (PlayerController, PlayerHealth, Rigidbody2D gravityScale 3, freezeRotation, CircleCollider2D r=0.4, SpriteRenderer) at (0,-2)
 · PlatformSpawner · EnemySpawner · Managers (GameManager, ScoreManager, UIManager, AudioManager).
 Placeholder sprites are generated as PNGs in `Assets/_Game/Art/`.
+
+## Week 2: upgrade cards (`MeoShip.Core.Upgrades`)
+After each run the Game Over screen first shows **Pick an upgrade**: up to 3 random cards that are not maxed yet.
+Picking one raises its level by 1; levels are saved in PlayerPrefs (`upgrade_<Type>`) and kept between runs.
+Each run reloads the scene, so gameplay code reads the effect values once in `Awake`/run start; a pick never changes the current run.
+
+| Card | Max level | Effect | Read by |
+|---|---|---|---|
+| Jetpack | 3 | Fly straight up for 1.5 / 2.5 / 3.5 s at the start of a run, invincible meanwhile | `PlayerController.StartJetpack` |
+| Long Shield | 3 | +0.5 s invincibility after a hit, per level | `PlayerHealth.Awake` |
+| Double Boba | 1 | Boba cups worth x2 points | `ScoreManager` |
+| Super Jump | 3 | +10% bounce per level | `PlayerController.Bounce` |
+| Extra Heart | 2 | +1 max HP per level (HUD shows 3–5 hearts) | `PlayerHealth.Awake`, `UIManager` |
+| Boba Magnet | 3 | Cups within 2.5 / 3.5 / 4.5 units fly to the cat | `Collectible` |
+
+The menu has a **Reset upgrades** button. Smoke test: run the Mac build with
+`-autoplay -resetUpgrades -killAfter 6 -autoplaySeconds 80 -shots <dir>`: the bot dies every 6 s and clicks the first card each time.
