@@ -1,94 +1,94 @@
-# Mèo Ship Trà Sữa — Game Scope
+# Mèo Ship Trà Sữa — Phạm vi game (Scope)
 
-What the game is, what we build in 3 weeks, and what we deliberately leave out.
-If a feature is not listed under **In scope**, ask the team before building it.
+Game là gì, 3 tuần làm những gì, và những gì cố tình không làm.
+Tính năng nào không có trong mục **Trong phạm vi** thì hỏi cả nhóm trước khi làm.
 
-## Pitch
+## Ý tưởng
 
-A cat jumps up the rooftops of a Vietnamese street to deliver bubble tea, dodging dogs and birds.
-Steer-only controls, 1–2 minute runs. After each run the player picks 1 of 3 upgrade cards (higher jump, extra HP, coin magnet...).
+Một chú mèo nhảy lên các mái nhà trên phố Việt Nam để giao trà sữa, né chó và chim.
+Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Sau mỗi lượt, người chơi chọn 1 trong 3 thẻ nâng cấp (nhảy cao hơn, thêm máu, hút xu...).
 
-- **Genre:** 2D endless vertical jumper, cozy art style, roguelite upgrades
-- **Platform:** iOS (iPhone), portrait 9:16
+- **Thể loại:** 2D endless vertical jumper (nhảy lên vô tận), phong cách cozy, nâng cấp kiểu roguelite
+- **Nền tảng:** iOS (iPhone), màn hình dọc 9:16
 - **Engine:** Unity 6 (`6000.6.11f1`), C#
-- **Team:** 4 members (Gameplay Lead, Systems Engineer, Artist & UX, Producer)
-- **Length:** 3 weeks, ends with a demo, a report, slides and Q&A
+- **Nhóm:** 4 người (Gameplay Lead, Systems Engineer, Artist & UX, Producer)
+- **Thời gian:** 3 tuần, kết thúc bằng demo, báo cáo, slide và vấn đáp
 
-## Core loop
+## Vòng lặp chơi
 
-1. Tap **Play** on the menu.
-2. The cat bounces automatically when it lands on a platform. The player only steers left or right.
-3. Climb as high as possible, collect boba cups, avoid or stomp enemies.
-4. Lose all 3 HP or fall below the screen: **Game Over**, then **Retry**.
-5. Beat your best score (max height + boba bonus).
+1. Bấm **Play** ở menu.
+2. Mèo tự nảy lên khi chạm bậc. Người chơi chỉ lái sang trái hoặc phải.
+3. Leo càng cao càng tốt, nhặt ly trà sữa, né hoặc dẫm lên địch.
+4. Hết 3 máu hoặc rơi xuống dưới màn hình: **Game Over**, bấm **Retry** để chơi lại.
+5. Phá kỷ lục điểm (độ cao lớn nhất + điểm thưởng trà sữa).
 
-## Rules (as built)
+## Luật chơi (đúng như bản hiện tại)
 
-| Element | Rule |
+| Thành phần | Luật |
 |---|---|
-| Controls | Keyboard A/D or ←/→, or hold the left/right half of the screen |
-| Screen edges | The cat is blocked by the edges (no wrap-around) |
-| Camera | Only moves up. Falling below it means death |
-| Health | 3 HP. A hit costs 1 HP, knocks the cat back and gives 1 s of invincibility |
-| Dog | Patrols one platform |
-| Bird | Chases the cat horizontally |
-| Stomp | Landing on an enemy from above kills it and bounces the cat |
-| Boba cup | Bonus score |
-| Score | Max height + boba bonus. Best score is saved on the device |
+| Điều khiển | Phím A/D hoặc ←/→, hoặc giữ nửa trái/phải màn hình |
+| Mép màn hình | Mèo bị chặn ở mép, không đi xuyên sang bên kia |
+| Camera | Chỉ đi lên. Rơi xuống dưới camera là thua |
+| Máu | 3 máu. Bị đụng mất 1 máu, bị đẩy lùi và bất tử 1 giây |
+| Chó | Đi tuần trên một bậc |
+| Chim | Bay ngang đuổi theo mèo |
+| Dẫm địch | Đáp lên đầu địch từ trên xuống thì địch chết và mèo nảy lên |
+| Ly trà sữa | Cộng điểm thưởng |
+| Điểm | Độ cao lớn nhất + điểm thưởng. Kỷ lục được lưu trên máy |
 
-## In scope
+## Trong phạm vi
 
-### Week 1: core game (done)
-- Player movement, touch controls, HP, knockback
-- Platforms, endless spawner, camera follow (spacing retuned after the first playtest)
-- Enemy AI: patrolling dog, chasing bird, stomp
-- Menu, HUD with HP bar, Game Over, best score
-- Placeholder sound effects and music
-- First build on a real iPhone
-- GitHub repo, README and team Git workflow
+### Tuần 1: phần lõi của game (đã xong)
+- Di chuyển, điều khiển cảm ứng, máu, đẩy lùi
+- Bậc nhảy, sinh bậc vô tận, camera đi theo (đã chỉnh khoảng cách sau lần playtest đầu)
+- AI địch: chó đi tuần, chim đuổi, dẫm địch
+- Menu, HUD có thanh máu, màn Game Over, kỷ lục
+- Âm thanh và nhạc tạm
+- Bản build đầu tiên chạy trên iPhone thật
+- Repo GitHub, README và quy trình Git cho nhóm
 
-### Week 2: make it fun and good-looking
-- **Upgrade cards:** pick 1 of 3 power-ups. This is the main idea of the game.
-- Real art: cat, enemies, platforms, background, UI skin
-- Real sound effects and music to replace the generated ones
-- URP 2D, particles, screen shake, squash and stretch
-- UI/UX polish pass
-- Firebase Crashlytics and Analytics (crash-free rate, session length, retention)
-- Playtest #1 with classmates
-- ASO mockup (icon, screenshots, description) and a marketing / school event plan
+### Tuần 2: làm game vui và đẹp
+- **Thẻ nâng cấp:** chọn 1 trong 3. Đây là ý tưởng chính của game.
+- Hình ảnh thật: mèo, địch, bậc nhảy, nền, giao diện
+- Âm thanh và nhạc thật thay cho âm thanh tự tạo
+- URP 2D, hiệu ứng hạt, rung màn hình, co giãn khi nảy
+- Chỉnh sửa UI/UX cho đẹp và dễ dùng
+- Firebase Crashlytics và Analytics (tỉ lệ không crash, thời gian chơi, tỉ lệ quay lại)
+- Playtest lần 1 với bạn cùng lớp
+- Bản mẫu ASO (icon, ảnh chụp màn hình, mô tả) và kế hoạch marketing / sự kiện ở trường
 
-### Week 3: make it stable and present it
-- Playtest #2 and bug fixing
-- Performance and stability (target: crash-free, no hangs)
-- Final report, slides, Q&A rehearsal
+### Tuần 3: làm game ổn định và thuyết trình
+- Playtest lần 2 và sửa lỗi
+- Hiệu năng và độ ổn định (mục tiêu: không crash, không treo)
+- Báo cáo cuối kỳ, slide, tập vấn đáp
 
-## Out of scope
+## Ngoài phạm vi
 
-- Publishing on the App Store or having real players
-- Android build
-- Multiplayer, online leaderboard, accounts
-- In-app purchases and ads
-- Story mode or hand-made levels (the level is endless and generated)
-- More enemy types beyond the dog and the bird
+- Phát hành lên App Store hoặc có người chơi thật
+- Bản Android
+- Chơi nhiều người, bảng xếp hạng online, tài khoản
+- Mua trong game và quảng cáo
+- Chế độ cốt truyện hoặc màn chơi thiết kế tay (màn chơi vô tận và tự sinh)
+- Thêm loại địch ngoài chó và chim
 
-## Stretch (only if Week 2 is done early)
+## Làm thêm (chỉ khi xong tuần 2 sớm)
 
-- Rain as a weather hazard (mentioned in the pitch, not planned)
-- More upgrade cards
-- Firebase Remote Config for tuning without a new build
+- Mưa làm chướng ngại thời tiết (có nhắc trong ý tưởng, chưa lên kế hoạch)
+- Thêm thẻ nâng cấp
+- Firebase Remote Config để chỉnh thông số mà không cần build lại
 
-## How the game is graded
+## Cách chấm điểm
 
-| Part | Weight | What it covers |
+| Phần | Tỉ trọng | Nội dung |
 |---|---|---|
-| Code | 50% | "What" and "how" questions on our code, UI/UX testing |
-| Production | 50% | Stability (crash rate ≤ 0.02, hangs), retention and engagement, SEO, event marketing, ASO |
+| Code | 50% | Câu hỏi "cái gì" và "như thế nào" về code của nhóm, kiểm thử UI/UX |
+| Sản phẩm | 50% | Độ ổn định (tỉ lệ crash ≤ 0.02, treo máy), giữ chân và tương tác người chơi, SEO, marketing sự kiện, ASO |
 
-The exam's minimum requirements (main menu and HP bar, controllable character, basic physics, sound, enemy AI,
-runs on the target device) are all covered in Week 1. See the rubric table in [TASKS.md](TASKS.md).
+Các yêu cầu tối thiểu của đề (menu chính và thanh máu, nhân vật điều khiển được, vật lý cơ bản, âm thanh, AI địch,
+chạy được trên thiết bị) đều đã đạt trong tuần 1. Xem bảng đối chiếu trong [TASKS.md](TASKS.md).
 
-## Related docs
+## Tài liệu liên quan
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): code structure and public APIs
-- [TASKS.md](TASKS.md): Week 1 task board, risks, carry-over to Week 2
-- Team task board: Google Sheet "Mèo Ship Trà Sữa – Task Board"
+- [ARCHITECTURE.md](ARCHITECTURE.md): cấu trúc code và các API public
+- [TASKS.md](TASKS.md): bảng việc tuần 1, rủi ro, việc chuyển sang tuần 2
+- Bảng việc của nhóm: Google Sheet "Mèo Ship Trà Sữa – Task Board"
