@@ -19,6 +19,11 @@ namespace MeoShip.Player
         [Tooltip("Upward velocity applied by Bounce(1f).")]
         public float jumpVelocity = 14f;
 
+        [Tooltip("Upward speed while the Jetpack card is flying the cat.")]
+        public float jetpackSpeed = 16f;
+        [Tooltip("Sprite tint while flying with the jetpack.")]
+        [SerializeField] private Color jetpackTint = new Color(1f, 0.75f, 0.45f, 1f);
+
         [Tooltip("How long steering is disabled after a knockback, so the push is visible.")]
         [SerializeField] private float knockbackLockTime = 0.25f;
         [Tooltip("Blink speed (on/off switches per second) while invincible.")]
@@ -32,6 +37,8 @@ namespace MeoShip.Player
         public bool IsFalling => Body.linearVelocity.y < 0f;
         /// <summary>Highest y position reached this run (ScoreManager uses it for the score).</summary>
         public float HighestY { get; private set; }
+        /// <summary>True while the Jetpack card is flying the cat up (start of a run).</summary>
+        public bool IsFlying => jetpackTimer > 0f;
 
         private SpriteRenderer sprite;
         private Collider2D bodyCollider; // its half width keeps the whole cat on screen
@@ -41,6 +48,8 @@ namespace MeoShip.Player
         private float moveInput;       // -1, 0, +1 read in Update, used in FixedUpdate
         private float knockbackTimer;  // > 0 → steering ignored
         private float squashTimer;     // > 0 → squash animation running
+        private float jetpackTimer;    // > 0 → flying straight up (Jetpack card)
+        private float jumpMultiplier = 1f; // Super Jump card
 
         /// <summary>Caches components and freezes the body until the game is Playing.</summary>
         private void Awake()
@@ -52,6 +61,7 @@ namespace MeoShip.Player
             baseScale = transform.localScale;
             HighestY = transform.position.y;
             Body.simulated = false;
+            jumpMultiplier = Upgrades.JumpMultiplier;
         }
 
         private void OnEnable() => GameEvents.GameStateChanged += OnGameStateChanged;
@@ -76,10 +86,12 @@ namespace MeoShip.Player
                 isPlaying = true;
                 Body.simulated = true;
                 Bounce(1f);
+                StartJetpack(Upgrades.JetpackSecondsNow);
             }
             else
             {
                 isPlaying = false;
+                StopJetpack();
                 Body.linearVelocity = Vector2.zero;
                 Body.simulated = false;
             }
@@ -113,6 +125,13 @@ namespace MeoShip.Player
         private void FixedUpdate()
         {
             if (!isPlaying) return;
+
+            if (jetpackTimer > 0f)
+            {
+                jetpackTimer -= Time.fixedDeltaTime;
+                Body.linearVelocity = new Vector2(Body.linearVelocity.x, jetpackSpeed);
+                if (jetpackTimer <= 0f) StopJetpack();
+            }
 
             if (knockbackTimer > 0f)
             {
@@ -165,10 +184,28 @@ namespace MeoShip.Player
         public void Bounce(float multiplier)
         {
             Vector2 v = Body.linearVelocity;
-            v.y = jumpVelocity * multiplier;
+            v.y = jumpVelocity * multiplier * jumpMultiplier;
             Body.linearVelocity = v;
             squashTimer = squashTime;
             GameEvents.RaisePlayerJumped();
+        }
+
+        /// <summary>
+        /// Jetpack card: fly straight up at jetpackSpeed for <paramref name="seconds"/>, invincible meanwhile
+        /// (plus half a second to land safely). Steering still works. 0 seconds = no jetpack.
+        /// </summary>
+        public void StartJetpack(float seconds)
+        {
+            if (seconds <= 0f) return;
+            jetpackTimer = seconds;
+            if (health != null) health.GrantInvincibility(seconds + 0.5f);
+            if (sprite != null) sprite.color = jetpackTint;
+        }
+
+        private void StopJetpack()
+        {
+            jetpackTimer = 0f;
+            if (sprite != null) sprite.color = Color.white;
         }
 
         /// <summary>
@@ -186,7 +223,7 @@ namespace MeoShip.Player
         private void UpdateBlink()
         {
             if (sprite == null) return;
-            bool invincible = health != null && health.IsInvincible && !health.IsDead;
+            bool invincible = health != null && health.IsInvincible && !health.IsDead && !IsFlying;
             sprite.enabled = !invincible || Mathf.FloorToInt(Time.time * blinkRate) % 2 == 0;
         }
 

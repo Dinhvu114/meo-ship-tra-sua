@@ -25,10 +25,12 @@ namespace MeoShip.UI
         public int BobaCount { get; private set; }
 
         private PlayerController player;
+        private int bobaMultiplier = 1; // Double Boba card
 
         private void Awake()
         {
             BestScore = PlayerPrefs.GetInt(BestKey, 0);
+            bobaMultiplier = Upgrades.BobaMultiplier;
         }
 
         private void OnEnable()
@@ -77,11 +79,11 @@ namespace MeoShip.UI
             }
         }
 
-        /// <summary>score = floor(max(0, HighestY)) * 10 + boba * 50.</summary>
+        /// <summary>score = floor(max(0, HighestY)) * 10 + boba * 50 (x2 with the Double Boba card).</summary>
         private void RecalculateScore()
         {
             float height = player != null ? Mathf.Max(0f, player.HighestY) : 0f;
-            int newScore = Mathf.FloorToInt(height) * PointsPerUnit + BobaCount * PointsPerBoba;
+            int newScore = Mathf.FloorToInt(height) * PointsPerUnit + BobaCount * PointsPerBoba * bobaMultiplier;
             if (newScore == Score) return;
 
             Score = newScore;
