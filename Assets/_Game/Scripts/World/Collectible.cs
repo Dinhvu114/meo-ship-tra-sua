@@ -28,6 +28,14 @@ namespace MeoShip.World
         /// <summary>Platform this cup sits on (null = stays where it is).</summary>
         public Transform Anchor { get; private set; }
 
+        [Header("Boba Magnet card")]
+        [Tooltip("Speed (units/second) at which a magnetized cup flies to the cat.")]
+        public float magnetSpeed = 12f;
+
+        static PlayerController magnetTarget; // cached cat, shared by all cups
+        float magnetRadius;                   // 0 = no magnet (card not owned)
+        bool magnetized;                      // once pulled, the cup keeps flying to the cat
+
         Vector3 basePosition;   // center of the bob when not anchored
         Vector3 anchorOffset;   // offset from the anchor when anchored
         float bobPhase;         // random start so cups don't bob in sync
@@ -37,6 +45,7 @@ namespace MeoShip.World
         void Awake()
         {
             GetComponent<CircleCollider2D>().isTrigger = true;
+            magnetRadius = Upgrades.MagnetRadiusNow;
         }
 
         /// <summary>
@@ -51,6 +60,7 @@ namespace MeoShip.World
             transform.position = basePosition;
             bobPhase = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
             picked = false;
+            magnetized = false;
         }
 
         /// <summary>Stop following the platform (used when the platform is recycled or breaks).</summary>
@@ -63,6 +73,8 @@ namespace MeoShip.World
         /// <summary>Follow the anchor (if still active) and add a sine-wave bob on y.</summary>
         void Update()
         {
+            if (UpdateMagnet()) return;
+
             if (Anchor != null)
             {
                 if (Anchor.gameObject.activeInHierarchy) basePosition = Anchor.position + anchorOffset;
@@ -71,6 +83,26 @@ namespace MeoShip.World
 
             float bob = Mathf.Sin(Time.time * bobSpeed + bobPhase) * bobHeight;
             transform.position = basePosition + Vector3.up * bob;
+        }
+
+        /// <summary>
+        /// Boba Magnet card: when the cat comes within magnetRadius, the cup leaves its platform and flies
+        /// to the cat until the trigger picks it up. Returns true while the cup is being pulled.
+        /// </summary>
+        bool UpdateMagnet()
+        {
+            if (magnetRadius <= 0f || picked) return false;
+            if (magnetTarget == null) magnetTarget = FindAnyObjectByType<PlayerController>();
+            if (magnetTarget == null) return false;
+
+            Vector3 cat = magnetTarget.transform.position;
+            if (!magnetized && (cat - transform.position).sqrMagnitude > magnetRadius * magnetRadius) return false;
+
+            magnetized = true;
+            Anchor = null;
+            transform.position = Vector3.MoveTowards(transform.position, cat, magnetSpeed * Time.deltaTime);
+            basePosition = transform.position;
+            return true;
         }
 
         /// <summary>Player touched the cup: raise the event once, then remove the cup.</summary>

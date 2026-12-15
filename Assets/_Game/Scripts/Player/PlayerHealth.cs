@@ -31,6 +31,9 @@ namespace MeoShip.Player
         private void Awake()
         {
             controller = GetComponent<PlayerController>();
+            // Upgrade cards, read once per run (each run reloads the scene).
+            maxHp += Upgrades.ExtraHearts;
+            invincibleTime += Upgrades.ShieldBonusSeconds;
         }
 
         /// <summary>Starts at full HP and tells the HUD (via PlayerHealthChanged).</summary>
@@ -68,6 +71,13 @@ namespace MeoShip.Player
             float dir = transform.position.x >= sourcePosition.x ? 1f : -1f;
             if (controller != null)
                 controller.ApplyKnockback(new Vector2(dir * knockbackImpulse.x, knockbackImpulse.y));
+        }
+
+        /// <summary>Makes the cat invincible for at least <paramref name="seconds"/> (used by the Jetpack card).</summary>
+        public void GrantInvincibility(float seconds)
+        {
+            if (IsDead) return;
+            invincibleTimer = Mathf.Max(invincibleTimer, seconds);
         }
 
         /// <summary>Marks the player dead and raises PlayerDied. Safe to call many times (only the first call counts).</summary>

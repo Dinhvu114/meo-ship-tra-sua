@@ -3,6 +3,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
 using MeoShip.Core;
 using MeoShip.Player;
 using MeoShip.World;
@@ -14,15 +15,24 @@ namespace MeoShip.DebugTools
     /// It starts the game, steers the cat toward the next platform by faking keyboard input
     /// (so the real PlayerController input path is tested), takes screenshots ("-shots &lt;dir&gt;"),
     /// logs a summary and quits after "-autoplaySeconds &lt;n&gt;" (default 30).
+    /// At each Game Over it clicks the first upgrade card (testing the real button) before Retry.
+    /// "-resetUpgrades" clears all upgrade levels at launch so runs are repeatable.
     /// </summary>
     public class AutoPilot : MonoBehaviour
     {
         bool active, noSteer;   // noSteer ("-nosteer"): never press anything, measures how far auto-bounce alone gets
         float quitAt, nextShot;
+        float killAfter = -1f, runStartedAt = -1f; // "-killAfter <s>": force a death s seconds into each run
         string shotDir;
-        int shotIndex, errors, deaths;
+        static int shotIndex, deaths;
+        static int errors;
         float bestHeight;
         PlayerController player;
+
+        // The scene reloads on every Retry (and this bot with it), so launch-wide state is static.
+        static float launchQuitAt = -1f;
+        static bool upgradesReset;
+        static int runIndex;
 
         void Awake()
         {
@@ -30,13 +40,19 @@ namespace MeoShip.DebugTools
             active = Array.IndexOf(args, "-autoplay") >= 0;
             noSteer = Array.IndexOf(args, "-nosteer") >= 0;
             if (!active) { enabled = false; return; }
+            if (Array.IndexOf(args, "-resetUpgrades") >= 0 && !upgradesReset) { Upgrades.ResetAll(); upgradesReset = true; }
             float seconds = 30f;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-autoplaySeconds") float.TryParse(args[i + 1], out seconds);
                 if (args[i] == "-shots") shotDir = args[i + 1];
+                if (args[i] == "-killAfter") float.TryParse(args[i + 1], out killAfter);
             }
-            quitAt = Time.realtimeSinceStartup + seconds;
+            if (launchQuitAt < 0f) launchQuitAt = Time.realtimeSinceStartup + seconds;
+            quitAt = launchQuitAt;
+            runIndex++;
+            Debug.Log($"[AutoPilot] run {runIndex}: jumpX={Upgrades.JumpMultiplier:F2} hearts={3 + Upgrades.ExtraHearts} " +
+                      $"shield+{Upgrades.ShieldBonusSeconds:F1}s bobaX={Upgrades.BobaMultiplier} magnet={Upgrades.MagnetRadiusNow:F1} jetpack={Upgrades.JetpackSecondsNow:F1}s");
             nextShot = Time.realtimeSinceStartup + 1.5f;   // first shot = main menu
             if (!string.IsNullOrEmpty(shotDir)) Directory.CreateDirectory(shotDir);
             Application.logMessageReceived += OnLog;
@@ -59,7 +75,21 @@ namespace MeoShip.DebugTools
         {
             deaths++;
             Debug.Log($"[AutoPilot] died at height {bestHeight:F1}");
+            if (shotDir != null) Invoke(nameof(ShootNow), 2.0f); // upgrade picker is on screen by then
             Invoke(nameof(Restart), 2.5f);
+        }
+
+        void ShootNow() => ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}_picker.png"));
+
+        /// <summary>Clicks the first upgrade card on the picker (if shown) and logs the new levels.</summary>
+        void PickFirstCard()
+        {
+            var card = GameObject.Find("Card0");
+            if (card == null || !card.activeInHierarchy) { Debug.Log("[AutoPilot] no upgrade picker shown"); return; }
+            card.GetComponent<Button>().onClick.Invoke();
+            var levels = "";
+            foreach (var c in Upgrades.All) levels += $" {c.Type}={Upgrades.Level(c.Type)}";
+            Debug.Log($"[AutoPilot] picked a card:{levels}");
         }
 
         void StartGame()
@@ -68,7 +98,11 @@ namespace MeoShip.DebugTools
             if (gm != null && gm.State != GameState.Playing) gm.StartGame();
         }
 
-        void Restart() => MeoShip.UI.GameManager.Instance?.Restart();
+        void Restart()
+        {
+            PickFirstCard();
+            MeoShip.UI.GameManager.Instance?.Restart();
+        }
 
         void Update()
         {
@@ -77,6 +111,7 @@ namespace MeoShip.DebugTools
             if (player != null) bestHeight = Mathf.Max(bestHeight, player.HighestY);
 
             if (!noSteer) Steer();
+            ForceDeathIfDue();
 
             if (shotDir != null && Time.realtimeSinceStartup >= nextShot)
             {
@@ -87,8 +122,23 @@ namespace MeoShip.DebugTools
 
             if (Time.realtimeSinceStartup >= quitAt)
             {
-                Debug.Log($"[AutoPilot] SUMMARY bestHeight={bestHeight:F1} deaths={deaths} errors={errors}");
+                Debug.Log($"[AutoPilot] SUMMARY bestHeight={bestHeight:F1} deaths={deaths} errors={errors} flying={(player != null && player.IsFlying)}");
                 Application.Quit();
+            }
+        }
+
+        /// <summary>"-killAfter": kills the cat a fixed time into each run, to exercise Game Over + the upgrade picker.</summary>
+        void ForceDeathIfDue()
+        {
+            if (killAfter <= 0f || player == null) return;
+            if (MeoShip.UI.GameManager.Instance?.State != GameState.Playing) return;
+            if (runStartedAt < 0f) runStartedAt = Time.realtimeSinceStartup;
+            if (Time.realtimeSinceStartup - runStartedAt < killAfter) return;
+            var health = player.GetComponent<PlayerHealth>();
+            if (health != null && !health.IsDead)
+            {
+                Debug.Log($"[AutoPilot] forced death, maxHp={health.maxHp} invincibleTime={health.invincibleTime:F1}");
+                health.Kill();
             }
         }
 
