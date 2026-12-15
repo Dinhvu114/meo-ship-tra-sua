@@ -26,13 +26,15 @@ namespace MeoShip.UI
         private static readonly Color HeartEmpty = new Color(0.82f, 0.75f, 0.68f, 1f);
         private static readonly Color DimOverlay = new Color(0.20f, 0.12f, 0.08f, 0.55f);
 
-        private const int HeartCount = 3;
+        private static int HeartCount => Upgrades.MaxHearts; // 3 + Extra Heart levels
+        private const int CardCount = 3;
         private static readonly Vector2 HpBoxPosition = new Vector2(30f, -30f);
 
         // ---- Panels ----
         private GameObject menuPanel;
         private GameObject hudPanel;
         private GameObject gameOverPanel;
+        private GameObject upgradePanel;
 
         // ---- Menu widgets ----
         private Text menuBestText;
@@ -43,6 +45,12 @@ namespace MeoShip.UI
         private Image[] hearts;
         private Text scoreText;
         private Text bobaText;
+
+        // ---- Upgrade card widgets ----
+        private Button[] cardButtons;
+        private Text[] cardTitles;
+        private Text[] cardTexts;
+        private UpgradeType[] cardChoices = new UpgradeType[0];
 
         // ---- Game Over widgets ----
         private Text goScoreText;
@@ -68,6 +76,7 @@ namespace MeoShip.UI
             BuildHud(canvas);       // HUD first so the full-screen panels draw on top of it
             BuildMenu(canvas);
             BuildGameOver(canvas);
+            BuildUpgradePicker(canvas);
 
             ShowPanelFor(GameState.Menu);
         }
@@ -156,6 +165,9 @@ namespace MeoShip.UI
             Button mute = UIFactory.CreateButton(p, "MuteButton", "Sound: ON", new Vector2(460f, 130f), Teal, Color.white, 52, OnMuteClicked);
             UIFactory.Place((RectTransform)mute.transform, center, new Vector2(0f, -380f), new Vector2(460f, 130f));
             muteLabel = mute.GetComponentInChildren<Text>();
+
+            Button reset = UIFactory.CreateButton(p, "ResetUpgradesButton", "Reset upgrades", new Vector2(460f, 100f), BrownLight, Color.white, 40, OnResetUpgradesClicked);
+            UIFactory.Place((RectTransform)reset.transform, center, new Vector2(0f, -530f), new Vector2(460f, 100f));
         }
 
         /// <summary>
@@ -175,7 +187,7 @@ namespace MeoShip.UI
 
             // --- HP box with 3 heart blocks ---
             hpBox = UIFactory.CreateImage(safe, "HpBox", CreamSoft, Vector2.zero);
-            UIFactory.Place(hpBox.rectTransform, topLeft, HpBoxPosition, new Vector2(440f, 130f));
+            UIFactory.Place(hpBox.rectTransform, topLeft, HpBoxPosition, new Vector2(140f + HeartCount * 100f, 130f));
 
             Text hpLabel = UIFactory.CreateText(hpBox.transform, "HpLabel", "HP", 54, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
             UIFactory.Place(hpLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(15f, 0f), new Vector2(100f, 80f));
@@ -237,6 +249,68 @@ namespace MeoShip.UI
             UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -390f), new Vector2(520f, 140f));
         }
 
+        /// <summary>
+        /// Upgrade picker shown at Game Over: "Pick an upgrade" + 3 card buttons stacked vertically.
+        /// Picking a card saves it (Upgrades.Pick) and reveals the normal Game Over card.
+        /// </summary>
+        private void BuildUpgradePicker(Transform canvas)
+        {
+            Image overlay = UIFactory.CreatePanel(canvas, "UpgradePanel", DimOverlay);
+            upgradePanel = overlay.gameObject;
+            Vector2 center = new Vector2(0.5f, 0.5f);
+
+            Text title = UIFactory.CreateText(overlay.transform, "Title", "Pick an upgrade", 96, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 640f), new Vector2(1000f, 140f));
+
+            cardButtons = new Button[CardCount];
+            cardTitles = new Text[CardCount];
+            cardTexts = new Text[CardCount];
+            for (int i = 0; i < CardCount; i++)
+            {
+                int index = i; // captured by the click callback
+                Button card = UIFactory.CreateButton(overlay.transform, "Card" + i, "", new Vector2(860f, 300f), Cream, Brown, 40, () => OnCardPicked(index));
+                UIFactory.Place((RectTransform)card.transform, center, new Vector2(0f, 330f - i * 360f), new Vector2(860f, 300f));
+
+                Text label = card.GetComponentInChildren<Text>();
+                label.text = "";
+
+                cardTitles[i] = UIFactory.CreateText(card.transform, "CardTitle", "", 68, Pink, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UIFactory.Place(cardTitles[i].rectTransform, center, new Vector2(0f, 70f), new Vector2(800f, 100f));
+
+                cardTexts[i] = UIFactory.CreateText(card.transform, "CardText", "", 44, Brown);
+                UIFactory.Place(cardTexts[i].rectTransform, center, new Vector2(0f, -55f), new Vector2(780f, 140f));
+
+                cardButtons[i] = card;
+            }
+        }
+
+        /// <summary>Rolls up to 3 cards. Returns false when every card is maxed (then no picker is shown).</summary>
+        private bool ShowUpgradeChoices()
+        {
+            cardChoices = Upgrades.RollChoices(CardCount).ToArray();
+            for (int i = 0; i < CardCount; i++)
+            {
+                bool used = i < cardChoices.Length;
+                cardButtons[i].gameObject.SetActive(used);
+                if (!used) continue;
+
+                UpgradeCard card = Upgrades.Get(cardChoices[i]);
+                int next = Upgrades.Level(card.Type) + 1;
+                cardTitles[i].text = card.MaxLevel > 1 ? $"{card.Title}  Lv {next}" : card.Title;
+                cardTexts[i].text = card.Describe(next);
+            }
+            return cardChoices.Length > 0;
+        }
+
+        private void OnCardPicked(int index)
+        {
+            if (index >= cardChoices.Length) return;
+            Upgrades.Pick(cardChoices[index]);
+            cardChoices = new UpgradeType[0];
+            upgradePanel.SetActive(false);
+            gameOverPanel.SetActive(true);
+        }
+
         // =====================================================================
         //  Event handlers
         // =====================================================================
@@ -257,7 +331,7 @@ namespace MeoShip.UI
                     lastScore = 0;
                     scoreText.text = "0";
                     bobaText.text = "Boba x 0";
-                    SetHearts(HeartCount);
+                    SetHearts(3 + Upgrades.ExtraHearts, 3 + Upgrades.ExtraHearts);
                     break;
 
                 case GameState.GameOver:
@@ -266,6 +340,11 @@ namespace MeoShip.UI
                     goScoreText.text = "Score: " + score;
                     goBestText.text = "Best: " + Mathf.Max(score, bestAtRunStart);
                     goNewBestText.gameObject.SetActive(newBest);
+                    if (ShowUpgradeChoices())
+                    {
+                        upgradePanel.SetActive(true);   // pick a card first...
+                        gameOverPanel.SetActive(false); // ...then the score card appears
+                    }
                     break;
             }
         }
@@ -275,7 +354,7 @@ namespace MeoShip.UI
         {
             bool damaged = lastHp >= 0 ? currentHp < lastHp : currentHp < maxHp;
             lastHp = currentHp;
-            SetHearts(currentHp);
+            SetHearts(currentHp, maxHp);
 
             if (damaged)
             {
@@ -317,6 +396,11 @@ namespace MeoShip.UI
             if (GameManager.Instance != null) GameManager.Instance.BackToMenu();
         }
 
+        private void OnResetUpgradesClicked()
+        {
+            Upgrades.ResetAll();
+        }
+
         private void OnMuteClicked()
         {
             if (audioManager == null) audioManager = FindAnyObjectByType<AudioManager>();
@@ -334,12 +418,18 @@ namespace MeoShip.UI
             menuPanel.SetActive(state == GameState.Menu);
             hudPanel.SetActive(state == GameState.Playing || state == GameState.GameOver); // HUD stays visible behind the Game Over card
             gameOverPanel.SetActive(state == GameState.GameOver);
+            upgradePanel.SetActive(false);
         }
 
-        private void SetHearts(int currentHp)
+        /// <summary>Shows maxHp hearts (the rest are hidden) and fills the first currentHp of them.</summary>
+        private void SetHearts(int currentHp, int maxHp)
         {
             for (int i = 0; i < hearts.Length; i++)
+            {
+                hearts[i].gameObject.SetActive(i < maxHp);
                 hearts[i].color = i < currentHp ? HeartFull : HeartEmpty;
+            }
+            hpBox.rectTransform.sizeDelta = new Vector2(140f + Mathf.Min(maxHp, hearts.Length) * 100f, 130f);
         }
 
         private int GetBestScore()
