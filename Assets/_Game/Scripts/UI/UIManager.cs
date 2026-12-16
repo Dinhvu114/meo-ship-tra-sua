@@ -47,9 +47,32 @@ namespace MeoShip.UI
         private Text bobaText;
 
         // ---- Upgrade card widgets ----
-        private Button[] cardButtons;
-        private Text[] cardTitles;
-        private Text[] cardTexts;
+        private sealed class CardView
+        {
+            public Button Button;
+            public CanvasGroup Group;
+            public Image Shadow, Badge, Icon, NewTag;
+            public Image[] Dots, DotRings;
+            public Text Name, Desc;
+        }
+
+        private static readonly Vector2 CardSize = new Vector2(336f, 600f);
+        private const float CardSpacing = 366f;
+        private const float CardY = -30f;
+        private const float BadgeSize = 248f;
+        private const int MaxDots = 3;
+        private const float DotSize = 27f;
+        private const float DotGap = 42f;
+        private static readonly Color CardShadow = new Color(0.24f, 0.14f, 0.08f, 0.35f);
+        private static readonly Color DotOff = new Color(0.89f, 0.83f, 0.75f, 1f);
+        private static readonly Color DotRing = new Color(0.96f, 0.58f, 0.67f, 0.35f);
+
+        private CardView[] cards;
+        private RectTransform cardRow;   // parent of the cards, scaled down to fit narrow screens
+        private Coroutine popRoutine;
+        private MeoShip.Player.PlayerController player;
+        private float nextPickHeight = Upgrades.PickEveryHeight;
+        private bool pickerOpen;
         private UpgradeType[] cardChoices = new UpgradeType[0];
 
         // ---- Game Over widgets ----
@@ -165,9 +188,6 @@ namespace MeoShip.UI
             Button mute = UIFactory.CreateButton(p, "MuteButton", "Sound: ON", new Vector2(460f, 130f), Teal, Color.white, 52, OnMuteClicked);
             UIFactory.Place((RectTransform)mute.transform, center, new Vector2(0f, -380f), new Vector2(460f, 130f));
             muteLabel = mute.GetComponentInChildren<Text>();
-
-            Button reset = UIFactory.CreateButton(p, "ResetUpgradesButton", "Reset upgrades", new Vector2(460f, 100f), BrownLight, Color.white, 40, OnResetUpgradesClicked);
-            UIFactory.Place((RectTransform)reset.transform, center, new Vector2(0f, -530f), new Vector2(460f, 100f));
         }
 
         /// <summary>
@@ -250,65 +270,215 @@ namespace MeoShip.UI
         }
 
         /// <summary>
-        /// Upgrade picker shown at Game Over: "Pick an upgrade" + 3 card buttons stacked vertically.
-        /// Picking a card saves it (Upgrades.Pick) and reveals the normal Game Over card.
+        /// Upgrade picker (approved design "A"): "Pick an upgrade", "Tap a card", and 3 cards side by side.
+        /// Each card: round colored badge with the icon (CardArt), name, level dots, what it does,
+        /// and a NEW tag when the card has not been picked yet this run. Cards pop in one after another.
+        /// It opens every Upgrades.PickEveryHeight climbed, pausing the game; picking a card resumes the same run.
         /// </summary>
         private void BuildUpgradePicker(Transform canvas)
         {
             Image overlay = UIFactory.CreatePanel(canvas, "UpgradePanel", DimOverlay);
             upgradePanel = overlay.gameObject;
             Vector2 center = new Vector2(0.5f, 0.5f);
+            Vector2 top = new Vector2(0.5f, 1f);
 
-            Text title = UIFactory.CreateText(overlay.transform, "Title", "Pick an upgrade", 96, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 640f), new Vector2(1000f, 140f));
+            Text title = UIFactory.CreateText(overlay.transform, "Title", "Pick an upgrade", 92, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
+            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 440f), new Vector2(1000f, 130f));
+            Shadow titleShadow = title.gameObject.AddComponent<Shadow>();
+            titleShadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
+            titleShadow.effectDistance = new Vector2(0f, -6f);
 
-            cardButtons = new Button[CardCount];
-            cardTitles = new Text[CardCount];
-            cardTexts = new Text[CardCount];
+            Text hint = UIFactory.CreateText(overlay.transform, "Hint", "Tap a card", 40, new Color(1f, 0.96f, 0.88f, 0.85f));
+            UIFactory.Place(hint.rectTransform, center, new Vector2(0f, 360f), new Vector2(1000f, 60f));
+
+            cardRow = UIFactory.CreateRect(overlay.transform, "CardRow");
+            UIFactory.Place(cardRow, center, Vector2.zero, new Vector2(CardSpacing * (CardCount - 1) + CardSize.x, CardSize.y + 200f));
+
+            cards = new CardView[CardCount];
             for (int i = 0; i < CardCount; i++)
             {
                 int index = i; // captured by the click callback
-                Button card = UIFactory.CreateButton(overlay.transform, "Card" + i, "", new Vector2(860f, 300f), Cream, Brown, 40, () => OnCardPicked(index));
-                UIFactory.Place((RectTransform)card.transform, center, new Vector2(0f, 330f - i * 360f), new Vector2(860f, 300f));
+                var view = new CardView();
+                Vector2 pos = new Vector2((i - 1) * CardSpacing, CardY);
 
-                Text label = card.GetComponentInChildren<Text>();
-                label.text = "";
+                // Drop shadow under the card (a sibling, so it draws behind the card).
+                view.Shadow = UIFactory.CreateImage(cardRow, "Card" + i + "Shadow", CardShadow, Vector2.zero);
+                view.Shadow.sprite = CardArt.Rounded;
+                view.Shadow.type = Image.Type.Sliced;
+                UIFactory.Place(view.Shadow.rectTransform, center, pos + new Vector2(0f, -16f), CardSize);
 
-                cardTitles[i] = UIFactory.CreateText(card.transform, "CardTitle", "", 68, Pink, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Place(cardTitles[i].rectTransform, center, new Vector2(0f, 70f), new Vector2(800f, 100f));
+                Button card = UIFactory.CreateButton(cardRow, "Card" + i, "", CardSize, Cream, Brown, 40, () => OnCardPicked(index));
+                UIFactory.Place((RectTransform)card.transform, center, pos, CardSize);
+                Image face = card.GetComponent<Image>();
+                face.sprite = CardArt.Rounded;
+                face.type = Image.Type.Sliced;
+                Destroy(card.GetComponentInChildren<Text>().gameObject); // the factory's centered label is not used
+                view.Button = card;
+                view.Group = card.gameObject.AddComponent<CanvasGroup>();
+                Transform c = card.transform;
 
-                cardTexts[i] = UIFactory.CreateText(card.transform, "CardText", "", 44, Brown);
-                UIFactory.Place(cardTexts[i].rectTransform, center, new Vector2(0f, -55f), new Vector2(780f, 140f));
+                view.Badge = UIFactory.CreateImage(c, "Badge", Color.white, Vector2.zero);
+                view.Badge.sprite = CardArt.Circle;
+                UIFactory.Place(view.Badge.rectTransform, top, new Vector2(0f, -40f), new Vector2(BadgeSize, BadgeSize));
 
-                cardButtons[i] = card;
+                view.Icon = UIFactory.CreateImage(view.Badge.transform, "Icon", Color.white, Vector2.zero);
+                view.Icon.preserveAspect = true;
+                UIFactory.Place(view.Icon.rectTransform, center, Vector2.zero, new Vector2(BadgeSize * 0.82f, BadgeSize * 0.82f));
+
+                view.Name = UIFactory.CreateText(c, "Name", "", 46, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UIFactory.Place(view.Name.rectTransform, top, new Vector2(0f, -310f), new Vector2(CardSize.x - 30f, 110f));
+                view.Name.lineSpacing = 0.9f;
+
+                view.Dots = new Image[MaxDots];
+                view.DotRings = new Image[MaxDots];
+                for (int d = 0; d < MaxDots; d++)
+                {
+                    view.DotRings[d] = UIFactory.CreateImage(c, "DotRing" + d, DotRing, Vector2.zero);
+                    view.DotRings[d].sprite = CardArt.Circle;
+                    view.Dots[d] = UIFactory.CreateImage(c, "Dot" + d, DotOff, Vector2.zero);
+                    view.Dots[d].sprite = CardArt.Circle;
+                }
+
+                view.Desc = UIFactory.CreateText(c, "Desc", "", 34, BrownLight, TextAnchor.UpperCenter);
+                UIFactory.Place(view.Desc.rectTransform, top, new Vector2(0f, -470f), new Vector2(CardSize.x - 40f, 150f));
+                view.Desc.lineSpacing = 0.95f;
+
+                view.NewTag = UIFactory.CreateImage(c, "NewTag", Pink, Vector2.zero);
+                view.NewTag.sprite = CardArt.Rounded;
+                view.NewTag.type = Image.Type.Sliced;
+                UIFactory.Place(view.NewTag.rectTransform, new Vector2(1f, 1f), new Vector2(18f, 24f), new Vector2(124f, 58f));
+                Text newText = UIFactory.CreateText(view.NewTag.transform, "Label", "NEW", 32, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
+                UIFactory.Stretch(newText.rectTransform);
+
+                cards[i] = view;
             }
         }
 
-        /// <summary>Rolls up to 3 cards. Returns false when every card is maxed (then no picker is shown).</summary>
+        /// <summary>Rolls up to 3 cards and fills the card views. Returns false when every card is maxed (no picker then).</summary>
         private bool ShowUpgradeChoices()
         {
             cardChoices = Upgrades.RollChoices(CardCount).ToArray();
+            int shown = cardChoices.Length;
             for (int i = 0; i < CardCount; i++)
             {
-                bool used = i < cardChoices.Length;
-                cardButtons[i].gameObject.SetActive(used);
+                CardView view = cards[i];
+                bool used = i < shown;
+                view.Button.gameObject.SetActive(used);
+                view.Shadow.gameObject.SetActive(used);
                 if (!used) continue;
 
+                // Center the row when fewer than 3 cards are left.
+                Vector2 pos = new Vector2((i - (shown - 1) * 0.5f) * CardSpacing, CardY);
+                ((RectTransform)view.Button.transform).anchoredPosition = pos;
+                view.Shadow.rectTransform.anchoredPosition = pos + new Vector2(0f, -16f);
+
                 UpgradeCard card = Upgrades.Get(cardChoices[i]);
-                int next = Upgrades.Level(card.Type) + 1;
-                cardTitles[i].text = card.MaxLevel > 1 ? $"{card.Title}  Lv {next}" : card.Title;
-                cardTexts[i].text = card.Describe(next);
+                int owned = Upgrades.Level(card.Type);
+                int next = owned + 1;
+
+                view.Badge.color = CardArt.BadgeColor(card.Type);
+                view.Icon.sprite = CardArt.Icon(card.Type);
+                view.Name.text = card.Title;
+                view.Desc.text = card.Describe(next);
+                view.NewTag.gameObject.SetActive(owned == 0);
+                LayoutDots(view, card.MaxLevel > 1 ? card.MaxLevel : 0, owned);
             }
-            return cardChoices.Length > 0;
+
+            FitCardRow();
+            if (popRoutine != null) StopCoroutine(popRoutine);
+            popRoutine = StartCoroutine(PopCards(shown));
+            return shown > 0;
         }
 
+        /// <summary>One dot per level, centered: owned = pink, the level you are about to get = pink with a halo, rest = beige.</summary>
+        private static void LayoutDots(CardView view, int count, int owned)
+        {
+            float startX = -(count - 1) * DotGap * 0.5f;
+            Vector2 top = new Vector2(0.5f, 1f);
+            for (int d = 0; d < MaxDots; d++)
+            {
+                bool used = d < count;
+                view.Dots[d].gameObject.SetActive(used);
+                view.DotRings[d].gameObject.SetActive(used && d == owned);
+                if (!used) continue;
+
+                Vector2 pos = new Vector2(startX + d * DotGap, -395f);
+                UIFactory.Place(view.Dots[d].rectTransform, top, pos, new Vector2(DotSize, DotSize));
+                UIFactory.Place(view.DotRings[d].rectTransform, top, pos + new Vector2(0f, 9f), new Vector2(DotSize + 18f, DotSize + 18f));
+                view.Dots[d].color = d <= owned ? Pink : DotOff;
+            }
+        }
+
+        /// <summary>Cards pop in one after another: scale 0.55 → 1 with a small overshoot, fading in (unscaled time).</summary>
+        private IEnumerator PopCards(int shown)
+        {
+            const float duration = 0.38f, stagger = 0.08f;
+            for (int i = 0; i < shown; i++)
+            {
+                cards[i].Button.transform.localScale = Vector3.one * 0.55f;
+                cards[i].Group.alpha = 0f;
+            }
+
+            float t = 0f;
+            float total = duration + stagger * (shown - 1);
+            while (t < total)
+            {
+                t += Time.unscaledDeltaTime;
+                for (int i = 0; i < shown; i++)
+                {
+                    float k = Mathf.Clamp01((t - i * stagger) / duration);
+                    float s = Mathf.LerpUnclamped(0.55f, 1f, EaseOutBack(k));
+                    cards[i].Button.transform.localScale = new Vector3(s, s, 1f);
+                    cards[i].Group.alpha = k;
+                    cards[i].Shadow.color = new Color(CardShadow.r, CardShadow.g, CardShadow.b, CardShadow.a * k);
+                }
+                yield return null;
+            }
+            popRoutine = null;
+        }
+
+        private static float EaseOutBack(float x)
+        {
+            const float c1 = 1.70158f, c3 = c1 + 1f;
+            return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
+        }
+
+        /// <summary>
+        /// Narrow phones (e.g. iPhone 13, 19.5:9) are less than 1080 canvas units wide, so the 3 cards would be cut
+        /// at the edges. Scale the row down until it fits with a small margin.
+        /// </summary>
+        private void FitCardRow()
+        {
+            float canvasWidth = ((RectTransform)cardRow.parent).rect.width;
+            float needed = CardSpacing * (CardCount - 1) + CardSize.x + 60f;
+            float scale = canvasWidth > 0f ? Mathf.Min(1f, canvasWidth / needed) : 1f;
+            cardRow.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        /// <summary>While Playing: every PickEveryHeight climbed, pause the game and open the picker.</summary>
+        private void Update()
+        {
+            if (pickerOpen || GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
+            if (player == null) player = FindAnyObjectByType<MeoShip.Player.PlayerController>();
+            if (player == null || player.HighestY < nextPickHeight) return;
+
+            nextPickHeight += Upgrades.PickEveryHeight;
+            if (!ShowUpgradeChoices()) return; // every card maxed: nothing to offer
+
+            pickerOpen = true;
+            Time.timeScale = 0f;
+            upgradePanel.SetActive(true);
+        }
+
+        /// <summary>A card was tapped: apply it right away and resume the same run.</summary>
         private void OnCardPicked(int index)
         {
-            if (index >= cardChoices.Length) return;
+            if (!pickerOpen || index >= cardChoices.Length) return;
             Upgrades.Pick(cardChoices[index]);
             cardChoices = new UpgradeType[0];
             upgradePanel.SetActive(false);
-            gameOverPanel.SetActive(true);
+            pickerOpen = false;
+            Time.timeScale = 1f;
         }
 
         // =====================================================================
@@ -340,11 +510,6 @@ namespace MeoShip.UI
                     goScoreText.text = "Score: " + score;
                     goBestText.text = "Best: " + Mathf.Max(score, bestAtRunStart);
                     goNewBestText.gameObject.SetActive(newBest);
-                    if (ShowUpgradeChoices())
-                    {
-                        upgradePanel.SetActive(true);   // pick a card first...
-                        gameOverPanel.SetActive(false); // ...then the score card appears
-                    }
                     break;
             }
         }
@@ -394,11 +559,6 @@ namespace MeoShip.UI
         private void OnMenuClicked()
         {
             if (GameManager.Instance != null) GameManager.Instance.BackToMenu();
-        }
-
-        private void OnResetUpgradesClicked()
-        {
-            Upgrades.ResetAll();
         }
 
         private void OnMuteClicked()

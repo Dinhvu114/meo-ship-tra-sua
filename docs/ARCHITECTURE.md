@@ -125,18 +125,28 @@ Main Camera (ortho size 8, CameraFollow) · Player (PlayerController, PlayerHeal
 Placeholder sprites are generated as PNGs in `Assets/_Game/Art/`.
 
 ## Week 2: upgrade cards (`MeoShip.Core.Upgrades`)
-After each run the Game Over screen first shows **Pick an upgrade**: up to 3 random cards that are not maxed yet.
-Picking one raises its level by 1; levels are saved in PlayerPrefs (`upgrade_<Type>`) and kept between runs.
-Each run reloads the scene, so gameplay code reads the effect values once in `Awake`/run start; a pick never changes the current run.
+Every **50 m** climbed (`Upgrades.PickEveryHeight`) `UIManager` pauses the game (`Time.timeScale = 0`) and shows
+**Pick an upgrade**: up to 3 random cards that are not maxed yet. Picking one raises its level by 1, works right away,
+and the same run resumes. Levels last for the current run only: `GameManager.Awake` calls `Upgrades.ResetAll()`, so
+every new run starts with no cards (roguelite). Nothing is saved in PlayerPrefs.
+
+Gameplay code reads the live values (`Upgrades.JumpMultiplier`, `MagnetRadiusNow`, ...) when it needs them;
+one-off effects listen to `Upgrades.Picked`.
 
 | Card | Max level | Effect | Read by |
 |---|---|---|---|
-| Jetpack | 3 | Fly straight up for 1.5 / 2.5 / 3.5 s at the start of a run, invincible meanwhile | `PlayerController.StartJetpack` |
-| Long Shield | 3 | +0.5 s invincibility after a hit, per level | `PlayerHealth.Awake` |
-| Double Boba | 1 | Boba cups worth x2 points | `ScoreManager` |
+| Jetpack | 3 | Fly straight up for 1.5 / 2.5 / 3.5 s as soon as it is picked, invincible meanwhile | `PlayerController.OnUpgradePicked` |
+| Long Shield | 3 | +0.5 s invincibility after a hit, per level | `PlayerHealth.TakeDamage` |
+| Double Boba | 1 | Boba cups picked from now on are worth x2 points | `ScoreManager` |
 | Super Jump | 3 | +10% bounce per level | `PlayerController.Bounce` |
-| Extra Heart | 2 | +1 max HP per level (HUD shows 3–5 hearts) | `PlayerHealth.Awake`, `UIManager` |
+| Extra Heart | 2 | +1 max HP and heal 1, per level (HUD shows 3–5 hearts) | `PlayerHealth.OnUpgradePicked`, `UIManager` |
 | Boba Magnet | 3 | Cups within 2.5 / 3.5 / 4.5 units fly to the cat | `Collectible` |
 
-The menu has a **Reset upgrades** button. Smoke test: run the Mac build with
-`-autoplay -resetUpgrades -killAfter 6 -autoplaySeconds 80 -shots <dir>`: the bot dies every 6 s and clicks the first card each time.
+Card look (approved design "A"): 3 cards side by side, each with a round colored badge and icon, the name, level dots,
+what it does, and a NEW tag. Icons are painted in code by `UI/CardArt.cs`; to use real art, drop
+`Assets/_Game/Resources/CardArt/<Type>.png` (e.g. `Jetpack.png`) and it is used instead.
+Menu **MeoShip/Export Card Icons** writes the painted icons to PNG files as a starting point for an artist.
+On narrow phones the card row is scaled down to fit.
+
+Smoke test: run the Mac build with `-autoplay -autoplaySeconds 90 -shots <dir>`: the bot climbs, screenshots the picker
+each time it opens and clicks the first card, then logs the live effects (`resumed=True` means the run went on).
