@@ -33,7 +33,6 @@ namespace MeoShip.World
         public float magnetSpeed = 12f;
 
         static PlayerController magnetTarget; // cached cat, shared by all cups
-        float magnetRadius;                   // 0 = no magnet (card not owned)
         bool magnetized;                      // once pulled, the cup keeps flying to the cat
 
         Vector3 basePosition;   // center of the bob when not anchored
@@ -45,7 +44,6 @@ namespace MeoShip.World
         void Awake()
         {
             GetComponent<CircleCollider2D>().isTrigger = true;
-            magnetRadius = Upgrades.MagnetRadiusNow;
         }
 
         /// <summary>
@@ -91,6 +89,7 @@ namespace MeoShip.World
         /// </summary>
         bool UpdateMagnet()
         {
+            float magnetRadius = Upgrades.MagnetRadiusNow; // 0 = card not picked this run
             if (magnetRadius <= 0f || picked) return false;
             if (magnetTarget == null) magnetTarget = FindAnyObjectByType<PlayerController>();
             if (magnetTarget == null) return false;

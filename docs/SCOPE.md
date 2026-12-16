@@ -6,7 +6,7 @@ Tính năng nào không có trong mục **Trong phạm vi** thì hỏi cả nhó
 ## Ý tưởng
 
 Một chú mèo nhảy lên các mái nhà trên phố Việt Nam để giao trà sữa, né chó và chim.
-Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Sau mỗi lượt, người chơi chọn 1 trong 3 thẻ nâng cấp (nhảy cao hơn, thêm máu, hút xu...).
+Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Cứ leo được 50m, game tạm dừng để người chơi chọn 1 trong 3 thẻ nâng cấp (nhảy cao hơn, thêm máu, bay jetpack...) rồi chơi tiếp. Thẻ chỉ có tác dụng trong lượt đó, lượt mới bắt đầu lại từ đầu.
 
 - **Thể loại:** 2D endless vertical jumper (nhảy lên vô tận), phong cách cozy, nâng cấp kiểu roguelite
 - **Nền tảng:** iOS (iPhone), màn hình dọc 9:16
@@ -48,7 +48,7 @@ Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Sau mỗi lượ
 - Repo GitHub, README và quy trình Git cho nhóm
 
 ### Tuần 2: làm game vui và đẹp
-- **Thẻ nâng cấp:** chọn 1 trong 3. Đây là ý tưởng chính của game.
+- **Thẻ nâng cấp:** mỗi 50m chọn 1 trong 3, có tác dụng ngay, hết lượt thì mất. Đây là ý tưởng chính của game.
 - Hình ảnh thật: mèo, địch, bậc nhảy, nền, giao diện
 - Âm thanh và nhạc thật thay cho âm thanh tự tạo
 - URP 2D, hiệu ứng hạt, rung màn hình, co giãn khi nảy

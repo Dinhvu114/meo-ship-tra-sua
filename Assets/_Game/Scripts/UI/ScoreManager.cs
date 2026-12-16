@@ -25,12 +25,11 @@ namespace MeoShip.UI
         public int BobaCount { get; private set; }
 
         private PlayerController player;
-        private int bobaMultiplier = 1; // Double Boba card
+        private int bobaPoints; // boba bonus, counted when each cup is picked (Double Boba counts from the pick on)
 
         private void Awake()
         {
             BestScore = PlayerPrefs.GetInt(BestKey, 0);
-            bobaMultiplier = Upgrades.BobaMultiplier;
         }
 
         private void OnEnable()
@@ -61,6 +60,7 @@ namespace MeoShip.UI
         {
             if (!IsPlaying()) return;
             BobaCount += value;
+            bobaPoints += value * PointsPerBoba * Upgrades.BobaMultiplier;
         }
 
         private void OnGameStateChanged(GameState state)
@@ -70,6 +70,7 @@ namespace MeoShip.UI
                 // New run: reset counters.
                 if (player == null) player = FindAnyObjectByType<PlayerController>();
                 BobaCount = 0;
+                bobaPoints = 0;
                 Score = 0;
                 GameEvents.RaiseScoreChanged(Score);
             }
@@ -83,7 +84,7 @@ namespace MeoShip.UI
         private void RecalculateScore()
         {
             float height = player != null ? Mathf.Max(0f, player.HighestY) : 0f;
-            int newScore = Mathf.FloorToInt(height) * PointsPerUnit + BobaCount * PointsPerBoba * bobaMultiplier;
+            int newScore = Mathf.FloorToInt(height) * PointsPerUnit + bobaPoints;
             if (newScore == Score) return;
 
             Score = newScore;

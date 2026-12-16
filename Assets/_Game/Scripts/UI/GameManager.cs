@@ -43,6 +43,10 @@ namespace MeoShip.UI
                 return;
             }
             Instance = this;
+
+            // Every scene load is a new run: no upgrade cards yet, and never start paused.
+            Upgrades.ResetAll();
+            Time.timeScale = 1f;
         }
 
         private void OnEnable()

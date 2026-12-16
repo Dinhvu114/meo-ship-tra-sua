@@ -49,7 +49,6 @@ namespace MeoShip.Player
         private float knockbackTimer;  // > 0 → steering ignored
         private float squashTimer;     // > 0 → squash animation running
         private float jetpackTimer;    // > 0 → flying straight up (Jetpack card)
-        private float jumpMultiplier = 1f; // Super Jump card
 
         /// <summary>Caches components and freezes the body until the game is Playing.</summary>
         private void Awake()
@@ -61,11 +60,25 @@ namespace MeoShip.Player
             baseScale = transform.localScale;
             HighestY = transform.position.y;
             Body.simulated = false;
-            jumpMultiplier = Upgrades.JumpMultiplier;
         }
 
-        private void OnEnable() => GameEvents.GameStateChanged += OnGameStateChanged;
-        private void OnDisable() => GameEvents.GameStateChanged -= OnGameStateChanged;
+        private void OnEnable()
+        {
+            GameEvents.GameStateChanged += OnGameStateChanged;
+            Upgrades.Picked += OnUpgradePicked;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.GameStateChanged -= OnGameStateChanged;
+            Upgrades.Picked -= OnUpgradePicked;
+        }
+
+        /// <summary>Jetpack card: start flying as soon as it is picked.</summary>
+        private void OnUpgradePicked(UpgradeType type, int level)
+        {
+            if (type == UpgradeType.Jetpack && isPlaying) StartJetpack(Upgrades.JetpackSeconds(level));
+        }
 
         /// <summary>
         /// The GameManager may have switched to Playing before we subscribed (e.g. after Restart),
@@ -86,7 +99,6 @@ namespace MeoShip.Player
                 isPlaying = true;
                 Body.simulated = true;
                 Bounce(1f);
-                StartJetpack(Upgrades.JetpackSecondsNow);
             }
             else
             {
@@ -184,7 +196,7 @@ namespace MeoShip.Player
         public void Bounce(float multiplier)
         {
             Vector2 v = Body.linearVelocity;
-            v.y = jumpVelocity * multiplier * jumpMultiplier;
+            v.y = jumpVelocity * multiplier * Upgrades.JumpMultiplier; // Super Jump card
             Body.linearVelocity = v;
             squashTimer = squashTime;
             GameEvents.RaisePlayerJumped();

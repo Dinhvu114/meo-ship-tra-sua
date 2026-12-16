@@ -15,8 +15,7 @@ namespace MeoShip.DebugTools
     /// It starts the game, steers the cat toward the next platform by faking keyboard input
     /// (so the real PlayerController input path is tested), takes screenshots ("-shots &lt;dir&gt;"),
     /// logs a summary and quits after "-autoplaySeconds &lt;n&gt;" (default 30).
-    /// At each Game Over it clicks the first upgrade card (testing the real button) before Retry.
-    /// "-resetUpgrades" clears all upgrade levels at launch so runs are repeatable.
+    /// When the upgrade picker opens (every 50 m), it screenshots it and clicks the first card (the real button).
     /// </summary>
     public class AutoPilot : MonoBehaviour
     {
@@ -31,7 +30,7 @@ namespace MeoShip.DebugTools
 
         // The scene reloads on every Retry (and this bot with it), so launch-wide state is static.
         static float launchQuitAt = -1f;
-        static bool upgradesReset;
+        float pickerSeenAt = -1f; bool pickerShot;
         static int runIndex;
 
         void Awake()
@@ -40,7 +39,6 @@ namespace MeoShip.DebugTools
             active = Array.IndexOf(args, "-autoplay") >= 0;
             noSteer = Array.IndexOf(args, "-nosteer") >= 0;
             if (!active) { enabled = false; return; }
-            if (Array.IndexOf(args, "-resetUpgrades") >= 0 && !upgradesReset) { Upgrades.ResetAll(); upgradesReset = true; }
             float seconds = 30f;
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -51,13 +49,18 @@ namespace MeoShip.DebugTools
             if (launchQuitAt < 0f) launchQuitAt = Time.realtimeSinceStartup + seconds;
             quitAt = launchQuitAt;
             runIndex++;
-            Debug.Log($"[AutoPilot] run {runIndex}: jumpX={Upgrades.JumpMultiplier:F2} hearts={3 + Upgrades.ExtraHearts} " +
-                      $"shield+{Upgrades.ShieldBonusSeconds:F1}s bobaX={Upgrades.BobaMultiplier} magnet={Upgrades.MagnetRadiusNow:F1} jetpack={Upgrades.JetpackSecondsNow:F1}s");
+
             nextShot = Time.realtimeSinceStartup + 1.5f;   // first shot = main menu
             if (!string.IsNullOrEmpty(shotDir)) Directory.CreateDirectory(shotDir);
             Application.logMessageReceived += OnLog;
             GameEvents.PlayerDied += OnDied;
             Invoke(nameof(StartGame), 3f);
+        }
+
+        // Logged in Start, after GameManager.Awake has cleared the cards for the new run.
+        void Start()
+        {
+            if (active) Debug.Log($"[AutoPilot] run {runIndex} starts, cards:{CardLevels()}");
         }
 
         void OnDestroy()
@@ -75,21 +78,44 @@ namespace MeoShip.DebugTools
         {
             deaths++;
             Debug.Log($"[AutoPilot] died at height {bestHeight:F1}");
-            if (shotDir != null) Invoke(nameof(ShootNow), 2.0f); // upgrade picker is on screen by then
             Invoke(nameof(Restart), 2.5f);
         }
 
-        void ShootNow() => ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}_picker.png"));
-
-        /// <summary>Clicks the first upgrade card on the picker (if shown) and logs the new levels.</summary>
-        void PickFirstCard()
+        static string CardLevels()
         {
-            var card = GameObject.Find("Card0");
-            if (card == null || !card.activeInHierarchy) { Debug.Log("[AutoPilot] no upgrade picker shown"); return; }
-            card.GetComponent<Button>().onClick.Invoke();
             var levels = "";
             foreach (var c in Upgrades.All) levels += $" {c.Type}={Upgrades.Level(c.Type)}";
-            Debug.Log($"[AutoPilot] picked a card:{levels}");
+            return levels;
+        }
+
+        /// <summary>
+        /// Picker open (game paused): screenshot it after 0.6 s (cards have popped in), click the first card after 0.9 s,
+        /// then log the card levels and the live effects.
+        /// </summary>
+        void HandlePicker()
+        {
+            var card = GameObject.Find("Card0");
+            bool open = card != null && Time.timeScale == 0f;
+            if (!open) { pickerSeenAt = -1f; pickerShot = false; return; }
+
+            if (pickerSeenAt < 0f)
+            {
+                pickerSeenAt = Time.realtimeSinceStartup;
+                Debug.Log($"[AutoPilot] picker opened at height {(player ? player.HighestY : 0):F1}");
+            }
+            float since = Time.realtimeSinceStartup - pickerSeenAt;
+            if (!pickerShot && since > 0.6f && shotDir != null)
+            {
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}_picker.png"));
+                pickerShot = true;
+            }
+            if (since < 0.9f) return;
+
+            card.GetComponent<Button>().onClick.Invoke();
+            var health = player ? player.GetComponent<PlayerHealth>() : null;
+            Debug.Log($"[AutoPilot] picked a card:{CardLevels()} | resumed={Time.timeScale == 1f} jumpX={Upgrades.JumpMultiplier:F2} " +
+                      $"hp={(health ? health.CurrentHp : 0)}/{(health ? health.maxHp : 0)} shield+{Upgrades.ShieldBonusSeconds:F1}s " +
+                      $"bobaX={Upgrades.BobaMultiplier} magnet={Upgrades.MagnetRadiusNow:F1} flying={(player && player.IsFlying)}");
         }
 
         void StartGame()
@@ -98,11 +124,7 @@ namespace MeoShip.DebugTools
             if (gm != null && gm.State != GameState.Playing) gm.StartGame();
         }
 
-        void Restart()
-        {
-            PickFirstCard();
-            MeoShip.UI.GameManager.Instance?.Restart();
-        }
+        void Restart() => MeoShip.UI.GameManager.Instance?.Restart();
 
         void Update()
         {
@@ -110,6 +132,7 @@ namespace MeoShip.DebugTools
             if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (player != null) bestHeight = Mathf.Max(bestHeight, player.HighestY);
 
+            HandlePicker();
             if (!noSteer) Steer();
             ForceDeathIfDue();
 

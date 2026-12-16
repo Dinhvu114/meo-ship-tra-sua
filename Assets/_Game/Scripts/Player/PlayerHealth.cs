@@ -26,14 +26,25 @@ namespace MeoShip.Player
         public bool IsDead { get; private set; }
 
         private float invincibleTimer;
+        private int baseMaxHp;
         private PlayerController controller;
 
         private void Awake()
         {
             controller = GetComponent<PlayerController>();
-            // Upgrade cards, read once per run (each run reloads the scene).
-            maxHp += Upgrades.ExtraHearts;
-            invincibleTime += Upgrades.ShieldBonusSeconds;
+            baseMaxHp = maxHp;
+        }
+
+        private void OnEnable() => Upgrades.Picked += OnUpgradePicked;
+        private void OnDisable() => Upgrades.Picked -= OnUpgradePicked;
+
+        /// <summary>Extra Heart card: one more max heart, and heal one.</summary>
+        private void OnUpgradePicked(UpgradeType type, int level)
+        {
+            if (type != UpgradeType.ExtraHeart || IsDead) return;
+            maxHp = baseMaxHp + Upgrades.ExtraHearts;
+            CurrentHp = Mathf.Min(maxHp, CurrentHp + 1);
+            GameEvents.RaisePlayerHealthChanged(CurrentHp, maxHp);
         }
 
         /// <summary>Starts at full HP and tells the HUD (via PlayerHealthChanged).</summary>
@@ -65,7 +76,7 @@ namespace MeoShip.Player
                 return;
             }
 
-            invincibleTimer = invincibleTime;
+            invincibleTimer = invincibleTime + Upgrades.ShieldBonusSeconds; // Long Shield card
 
             // Direction away from the source: +1 if the enemy is on our left, -1 if on our right.
             float dir = transform.position.x >= sourcePosition.x ? 1f : -1f;
@@ -92,6 +103,7 @@ namespace MeoShip.Player
         /// <summary>Back to full HP, alive, not invincible. Raises PlayerHealthChanged so the HUD updates.</summary>
         public void ResetHealth()
         {
+            maxHp = baseMaxHp + Upgrades.ExtraHearts;
             CurrentHp = maxHp;
             IsDead = false;
             invincibleTimer = 0f;
