@@ -206,7 +206,7 @@ namespace MeoShip.World
             }
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.material = new Material(Shader.Find("Sprites/Default")) { mainTexture = square ? Texture2D.whiteTexture : texture };
+            renderer.material = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default")) { mainTexture = square ? Texture2D.whiteTexture : texture };
             renderer.sortingOrder = 20; // above platforms, enemies and the cat
 
             go.SetActive(true);
