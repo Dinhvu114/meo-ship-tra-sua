@@ -207,6 +207,23 @@ function bgSpace() {
   return s;
 }
 
+
+// UI pieces (128 px pill parts, sliced in the game with 63 px borders) and icons.
+function uiFill() { return `<rect x="0" y="0" width="128" height="128" rx="64" fill="#ffffff"/>`; }
+function uiLine() { return `<rect x="4" y="4" width="120" height="120" rx="60" fill="none" stroke="${L}" stroke-width="8"/>`; }
+function uiHeart() { return `<path d="M48 30 C48 8 14 8 14 32 C14 52 40 66 48 84 C56 66 82 52 82 32 C82 8 48 8 48 30Z" fill="#ef5f78" stroke="${L}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="30" cy="28" rx="7" ry="5" fill="#fff" opacity=".85"/>`; }
+function uiTrophy() { return `<path d="M30 14 h36 v22 a18 18 0 0 1 -36 0z" fill="#f2c14e" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M30 20 h-10 a10 10 0 0 0 10 18 M66 20 h10 a10 10 0 0 1 -10 18" fill="none" stroke="${L}" stroke-width="6" stroke-linecap="round"/>
+  <path d="M44 54 h8 v14 h-8z" fill="#f2c14e" stroke="${L}" stroke-width="6" stroke-linejoin="round"/><path d="M30 70 h36 v12 h-36z" fill="#d9a03a" stroke="${L}" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 22 v12" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>`; }
+function uiSpeaker(on) {
+  let s = `<path d="M14 38 h16 l20 -16 v52 l-20 -16 h-16z" fill="${L}" stroke="${L}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += on ? `<path d="M60 36 q8 12 0 24 M70 26 q16 22 0 44" fill="none" stroke="${L}" stroke-width="7" stroke-linecap="round"/>`
+          : `<path d="M60 36 l20 24 M80 36 l-20 24" fill="none" stroke="#ef5f78" stroke-width="8" stroke-linecap="round"/>`;
+  return s;
+}
+function uiRetry() { return `<path d="M70 34 A26 26 0 1 0 74 58" fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/><path d="M60 18 l18 14 l-20 10z" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>`; }
+
 const SPRITES = [
   ['cat_idle', 272, 300, '-34 -37 68 75', cat('idle')],
   ['cat_jump', 272, 300, '-34 -37 68 75', cat('jump')],
@@ -225,6 +242,13 @@ const SPRITES = [
   ['bg_roof',   540, 960, '0 0 270 480', bgRoof()],
   ['bg_sky',    540, 960, '0 0 270 480', bgSky()],
   ['bg_space',  540, 960, '0 0 270 480', bgSpace()],
+  ['ui_fill', 128, 128, '0 0 128 128', uiFill()],
+  ['ui_line', 128, 128, '0 0 128 128', uiLine()],
+  ['ui_heart', 96, 96, '0 0 96 96', uiHeart()],
+  ['ui_trophy', 96, 96, '0 0 96 96', uiTrophy()],
+  ['ui_sound_on', 96, 96, '0 0 96 96', uiSpeaker(true)],
+  ['ui_sound_off', 96, 96, '0 0 96 96', uiSpeaker(false)],
+  ['ui_retry', 96, 96, '0 0 96 96', uiRetry()],
 ];
 
 // Show every sprite (for a visual check) and write their PNGs as base64 into #out (read by export.sh).

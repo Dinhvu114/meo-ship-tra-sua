@@ -5,6 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using MeoShip.Core;
 using MeoShip.Audio;
+using MeoShip.World;
 
 namespace MeoShip.UI
 {
@@ -24,11 +25,13 @@ namespace MeoShip.UI
         private static readonly Color Teal = new Color(0.42f, 0.76f, 0.73f, 1f);
         private static readonly Color HeartFull = new Color(0.92f, 0.33f, 0.42f, 1f);
         private static readonly Color HeartEmpty = new Color(0.82f, 0.75f, 0.68f, 1f);
+        private static readonly Color HeartLost = new Color(0.62f, 0.6f, 0.6f, 0.4f);  // tint on the heart art
         private static readonly Color DimOverlay = new Color(0.20f, 0.12f, 0.08f, 0.55f);
 
         private static int HeartCount => Upgrades.MaxHearts; // 3 + Extra Heart levels
         private const int CardCount = 3;
         private static readonly Vector2 HpBoxPosition = new Vector2(30f, -30f);
+        private const float HeartSize = 84f, HeartGap = 92f, HudPillHeight = 124f;
 
         // ---- Panels ----
         private GameObject menuPanel;
@@ -38,10 +41,12 @@ namespace MeoShip.UI
 
         // ---- Menu widgets ----
         private Text menuBestText;
-        private Text muteLabel;
+        private Image muteIcon;
+        private RectTransform menuCat;     // bobs up and down on the menu
 
         // ---- HUD widgets ----
-        private Image hpBox;
+        private Image hpBox;               // fill of the hearts pill (flashes red when hit)
+        private RectTransform hpRoot;      // the whole hearts pill (shakes when hit, resized to the heart count)
         private Image[] hearts;
         private Text scoreText;
         private Text bobaText;
@@ -78,7 +83,7 @@ namespace MeoShip.UI
         // ---- Game Over widgets ----
         private Text goScoreText;
         private Text goBestText;
-        private Text goNewBestText;
+        private GameObject goNewBest;
 
         // ---- References & runtime state ----
         private ScoreManager scoreManager;
@@ -165,34 +170,72 @@ namespace MeoShip.UI
         //  Panels
         // =====================================================================
 
-        /// <summary>Main menu: title, subtitle, Play button, best score, mute toggle.</summary>
+        /// <summary>
+        /// Main menu (approved design): the street background, a cream sign with the title, the bouncing cat,
+        /// a big PLAY button, the best score with a trophy, and a round sound button in the top-right corner.
+        /// </summary>
         private void BuildMenu(Transform canvas)
         {
-            Image bg = UIFactory.CreatePanel(canvas, "MenuPanel", CreamSoft);
-            menuPanel = bg.gameObject;
-            Transform p = bg.transform;
+            RectTransform root = UIFactory.CreateRect(canvas, "MenuPanel");
+            menuPanel = root.gameObject;
             Vector2 center = new Vector2(0.5f, 0.5f);
 
-            Text title = UIFactory.CreateText(p, "Title", "Mèo Ship Trà Sữa", 110, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 480f), new Vector2(1000f, 300f));
+            // Background picture, scaled to cover the screen (crops the sides on tall phones).
+            Image bg = UIFactory.CreatePanel(root, "Background", Color.white);
+            bg.sprite = GameArt.Get("bg_street");
+            if (bg.sprite != null)
+            {
+                var fit = bg.gameObject.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                fit.aspectRatio = bg.sprite.rect.width / bg.sprite.rect.height;
+            }
+            else bg.color = CreamSoft;
+            bg.raycastTarget = true; // blocks clicks to anything behind the menu
 
-            Text subtitle = UIFactory.CreateText(p, "Subtitle", "Tap left/right to steer", 52, BrownLight);
-            UIFactory.Place(subtitle.rectTransform, center, new Vector2(0f, 280f), new Vector2(1000f, 80f));
+            RectTransform safe = UIFactory.CreateRect(root, "SafeArea");
+            safe.gameObject.AddComponent<SafeAreaFitter>();
 
-            Button play = UIFactory.CreateButton(p, "PlayButton", "PLAY", new Vector2(560f, 180f), Pink, Color.white, 80, OnPlayClicked);
-            UIFactory.Place((RectTransform)play.transform, center, new Vector2(0f, 20f), new Vector2(560f, 180f));
+            // Title sign
+            Image sign = UIFactory.CreatePill(safe, "TitleSign", Cream, new Vector2(900f, 400f), 70f, 16f);
+            UIFactory.Place((RectTransform)sign.transform.parent, center, new Vector2(0f, 620f), new Vector2(900f, 400f));
+            Transform t = sign.transform.parent;
+            Text title1 = UIFactory.CreateText(t, "Title1", "Mèo Ship", 128, Brown);
+            UIFactory.Place(title1.rectTransform, center, new Vector2(0f, 80f), new Vector2(860f, 150f));
+            Text title2 = UIFactory.CreateText(t, "Title2", "Trà Sữa", 128, Pink);
+            UIFactory.Place(title2.rectTransform, center, new Vector2(0f, -45f), new Vector2(860f, 150f));
+            Text subtitle = UIFactory.CreateText(t, "Subtitle", "Tap left / right to steer", 44, BrownLight);
+            UIFactory.Place(subtitle.rectTransform, center, new Vector2(0f, -140f), new Vector2(860f, 60f));
 
-            menuBestText = UIFactory.CreateText(p, "BestText", "Best: 0", 56, Brown);
-            UIFactory.Place(menuBestText.rectTransform, center, new Vector2(0f, -190f), new Vector2(900f, 80f));
+            // The cat, arms up
+            Image cat = UIFactory.CreateImage(safe, "Cat", Color.white, Vector2.zero);
+            cat.sprite = GameArt.Get("cat_jump");
+            cat.preserveAspect = true;
+            cat.enabled = cat.sprite != null;
+            UIFactory.Place(cat.rectTransform, center, new Vector2(0f, 120f), new Vector2(520f, 520f));
+            menuCat = cat.rectTransform;
 
-            Button mute = UIFactory.CreateButton(p, "MuteButton", "Sound: ON", new Vector2(460f, 130f), Teal, Color.white, 52, OnMuteClicked);
-            UIFactory.Place((RectTransform)mute.transform, center, new Vector2(0f, -380f), new Vector2(460f, 130f));
-            muteLabel = mute.GetComponentInChildren<Text>();
+            Button play = UIFactory.CreatePillButton(safe, "PlayButton", "PLAY", new Vector2(640f, 200f), Pink, 100, OnPlayClicked);
+            UIFactory.Place((RectTransform)play.transform, center, new Vector2(0f, -330f), new Vector2(640f, 200f));
+
+            // Best score chip: trophy + "Best 1234"
+            Image best = UIFactory.CreatePill(safe, "BestChip", Cream, new Vector2(520f, 120f), 60f, 10f);
+            UIFactory.Place((RectTransform)best.transform.parent, center, new Vector2(0f, -560f), new Vector2(520f, 120f));
+            Image trophy = UIFactory.CreateImage(best.transform.parent, "Trophy", Color.white, Vector2.zero);
+            trophy.sprite = GameArt.Get("ui_trophy");
+            UIFactory.Place(trophy.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 4f), new Vector2(84f, 84f));
+            menuBestText = UIFactory.CreateText(best.transform.parent, "BestText", "Best 0", 56, Brown);
+            UIFactory.Place(menuBestText.rectTransform, center, new Vector2(40f, 0f), new Vector2(400f, 100f));
+
+            // Round sound button (top-right)
+            Button mute = UIFactory.CreatePillButton(safe, "MuteButton", "", new Vector2(150f, 150f), Cream, 70, OnMuteClicked);
+            UIFactory.Place((RectTransform)mute.transform, new Vector2(1f, 1f), new Vector2(-40f, -50f), new Vector2(150f, 150f));
+            muteIcon = UIFactory.CreateImage(mute.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
+            UIFactory.Place(muteIcon.rectTransform, center, Vector2.zero, new Vector2(96f, 96f));
         }
 
         /// <summary>
-        /// In-game HUD inside a safe-area rect: HP hearts (top-left), score (top-right), boba count under the score.
-        /// Every box has a cream background so it stays readable over the game.
+        /// In-game HUD (approved design) inside the safe area: a pill with hearts (top-left), the score in a pill
+        /// (top-center) and the boba count with a cup icon (top-right).
         /// </summary>
         private void BuildHud(Transform canvas)
         {
@@ -204,69 +247,95 @@ namespace MeoShip.UI
 
             Vector2 topLeft = new Vector2(0f, 1f);
             Vector2 topRight = new Vector2(1f, 1f);
+            Vector2 top = new Vector2(0.5f, 1f);
+            Vector2 center = new Vector2(0.5f, 0.5f);
 
-            // --- HP box with 3 heart blocks ---
-            hpBox = UIFactory.CreateImage(safe, "HpBox", CreamSoft, Vector2.zero);
-            UIFactory.Place(hpBox.rectTransform, topLeft, HpBoxPosition, new Vector2(140f + HeartCount * 100f, 130f));
-
-            Text hpLabel = UIFactory.CreateText(hpBox.transform, "HpLabel", "HP", 54, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(hpLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(15f, 0f), new Vector2(100f, 80f));
+            // --- Hearts pill ---
+            hpBox = UIFactory.CreatePill(safe, "HpBox", Cream, Vector2.zero, HudPillHeight * 0.5f, 10f);
+            hpRoot = (RectTransform)hpBox.transform.parent;
+            UIFactory.Place(hpRoot, topLeft, HpBoxPosition, new Vector2(HeartsWidth(3), HudPillHeight));
 
             hearts = new Image[HeartCount];
             for (int i = 0; i < HeartCount; i++)
             {
-                Image heart = UIFactory.CreateImage(hpBox.transform, "Heart" + i, HeartFull, Vector2.zero);
-                UIFactory.Place(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(125f + i * 100f, 0f), new Vector2(85f, 85f));
-                Outline outline = heart.gameObject.AddComponent<Outline>();
-                outline.effectColor = Brown;
-                outline.effectDistance = new Vector2(4f, -4f);
+                Image heart = UIFactory.CreateImage(hpRoot, "Heart" + i, Color.white, Vector2.zero);
+                heart.sprite = GameArt.Get("ui_heart");
+                if (heart.sprite == null) heart.color = HeartFull;
+                UIFactory.Place(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(26f + i * HeartGap, 2f), new Vector2(HeartSize, HeartSize));
                 hearts[i] = heart;
             }
 
-            // --- Score box (top-right) ---
-            Image scoreBox = UIFactory.CreateImage(safe, "ScoreBox", CreamSoft, Vector2.zero);
-            UIFactory.Place(scoreBox.rectTransform, topRight, new Vector2(-30f, -30f), new Vector2(440f, 130f));
+            // --- Score pill (top-center) ---
+            Image scoreBox = UIFactory.CreatePill(safe, "ScoreBox", Cream, Vector2.zero, 68f, 10f);
+            UIFactory.Place((RectTransform)scoreBox.transform.parent, top, new Vector2(0f, -26f), new Vector2(300f, 136f));
+            scoreText = UIFactory.CreateText(scoreBox.transform.parent, "ScoreText", "0", 84, Brown);
+            UIFactory.Place(scoreText.rectTransform, center, new Vector2(0f, 2f), new Vector2(300f, 130f));
 
-            scoreText = UIFactory.CreateText(scoreBox.transform, "ScoreText", "0", 72, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Stretch(scoreText.rectTransform);
-
-            // --- Boba box (under the score) ---
-            Image bobaBox = UIFactory.CreateImage(safe, "BobaBox", CreamSoft, Vector2.zero);
-            UIFactory.Place(bobaBox.rectTransform, topRight, new Vector2(-30f, -175f), new Vector2(320f, 90f));
-
-            bobaText = UIFactory.CreateText(bobaBox.transform, "BobaText", "Boba x 0", 46, Brown);
-            UIFactory.Stretch(bobaText.rectTransform);
+            // --- Boba pill (top-right): cup icon + count ---
+            Image bobaBox = UIFactory.CreatePill(safe, "BobaBox", Cream, Vector2.zero, HudPillHeight * 0.5f, 10f);
+            UIFactory.Place((RectTransform)bobaBox.transform.parent, topRight, new Vector2(-30f, -30f), new Vector2(230f, HudPillHeight));
+            Image cup = UIFactory.CreateImage(bobaBox.transform.parent, "Cup", Color.white, Vector2.zero);
+            cup.sprite = GameArt.Get("boba");
+            cup.preserveAspect = true;
+            UIFactory.Place(cup.rectTransform, new Vector2(0f, 0.5f), new Vector2(24f, 4f), new Vector2(70f, 92f));
+            bobaText = UIFactory.CreateText(bobaBox.transform.parent, "BobaText", "0", 60, Brown);
+            UIFactory.Place(bobaText.rectTransform, new Vector2(0f, 0.5f), new Vector2(100f, 2f), new Vector2(110f, 110f));
         }
 
-        /// <summary>Game over: dimmed background + cream card with score, best, "New best!", Retry and Menu.</summary>
+        /// <summary>Width of the hearts pill for a number of hearts.</summary>
+        private static float HeartsWidth(int count) => 52f + (count - 1) * HeartGap + HeartSize;
+
+        /// <summary>
+        /// Game over (approved design): dimmed game, a cream card with the hurt cat sitting on top, the score in big
+        /// pink numbers, a "New best!" ribbon, the best score, and the Retry / Menu buttons.
+        /// </summary>
         private void BuildGameOver(Transform canvas)
         {
             Image overlay = UIFactory.CreatePanel(canvas, "GameOverPanel", DimOverlay);
             gameOverPanel = overlay.gameObject;
             Vector2 center = new Vector2(0.5f, 0.5f);
 
-            Image card = UIFactory.CreateImage(overlay.transform, "Card", Cream, Vector2.zero);
-            card.raycastTarget = true;
-            UIFactory.Place(card.rectTransform, center, Vector2.zero, new Vector2(860f, 1120f));
-            Transform c = card.transform;
+            Image card = UIFactory.CreatePill(overlay.transform, "Card", Cream, Vector2.zero, 80f, 18f);
+            RectTransform cardRoot = (RectTransform)card.transform.parent;
+            UIFactory.Place(cardRoot, center, new Vector2(0f, -80f), new Vector2(860f, 1060f));
+            Transform c = cardRoot;
 
-            Text title = UIFactory.CreateText(c, "Title", "Game Over", 110, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 400f), new Vector2(800f, 160f));
+            Image cat = UIFactory.CreateImage(overlay.transform, "Cat", Color.white, Vector2.zero);
+            cat.sprite = GameArt.Get("cat_hurt");
+            cat.preserveAspect = true;
+            cat.enabled = cat.sprite != null;
+            UIFactory.Place(cat.rectTransform, center, new Vector2(0f, 560f), new Vector2(420f, 420f));
 
-            goScoreText = UIFactory.CreateText(c, "Score", "Score: 0", 68, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(goScoreText.rectTransform, center, new Vector2(0f, 220f), new Vector2(800f, 100f));
+            Text title = UIFactory.CreateText(c, "Title", "Game Over", 104, Brown);
+            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 330f), new Vector2(800f, 140f));
 
-            goBestText = UIFactory.CreateText(c, "Best", "Best: 0", 56, BrownLight);
-            UIFactory.Place(goBestText.rectTransform, center, new Vector2(0f, 110f), new Vector2(800f, 90f));
+            goScoreText = UIFactory.CreateText(c, "Score", "0", 170, Pink);
+            UIFactory.Place(goScoreText.rectTransform, center, new Vector2(0f, 170f), new Vector2(800f, 200f));
+            goScoreText.gameObject.AddComponent<Shadow>().effectColor = new Color(0.29f, 0.18f, 0.13f, 0.25f);
 
-            goNewBestText = UIFactory.CreateText(c, "NewBest", "New best!", 64, Pink, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(goNewBestText.rectTransform, center, new Vector2(0f, 0f), new Vector2(800f, 90f));
+            // "New best!" ribbon, slightly tilted
+            Image ribbon = UIFactory.CreatePill(c, "NewBest", Pink, Vector2.zero, 48f, 8f);
+            RectTransform ribbonRoot = (RectTransform)ribbon.transform.parent;
+            UIFactory.Place(ribbonRoot, center, new Vector2(0f, 40f), new Vector2(360f, 96f));
+            ribbonRoot.localRotation = Quaternion.Euler(0f, 0f, 4f);
+            Text ribbonText = UIFactory.CreateText(ribbonRoot, "Label", "New best!", 52, Color.white);
+            UIFactory.Place(ribbonText.rectTransform, center, new Vector2(0f, 2f), new Vector2(360f, 96f));
+            goNewBest = ribbonRoot.gameObject;
 
-            Button retry = UIFactory.CreateButton(c, "RetryButton", "Retry", new Vector2(520f, 160f), Pink, Color.white, 70, OnRetryClicked);
-            UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -200f), new Vector2(520f, 160f));
+            // Best score row: "Best" on the left, the value on the right
+            Image row = UIFactory.CreatePill(c, "BestRow", Color.white, Vector2.zero, 50f, 0f);
+            RectTransform rowRoot = (RectTransform)row.transform.parent;
+            UIFactory.Place(rowRoot, center, new Vector2(0f, -95f), new Vector2(700f, 110f));
+            Text bestLabel = UIFactory.CreateText(rowRoot, "Label", "Best", 52, BrownLight, TextAnchor.MiddleLeft);
+            UIFactory.Place(bestLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(50f, 2f), new Vector2(300f, 100f));
+            goBestText = UIFactory.CreateText(rowRoot, "Value", "0", 56, Brown, TextAnchor.MiddleRight);
+            UIFactory.Place(goBestText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-50f, 2f), new Vector2(300f, 100f));
 
-            Button menu = UIFactory.CreateButton(c, "MenuButton", "Menu", new Vector2(520f, 140f), Teal, Color.white, 62, OnMenuClicked);
-            UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -390f), new Vector2(520f, 140f));
+            Button retry = UIFactory.CreatePillButton(c, "RetryButton", "Retry", new Vector2(640f, 170f), Pink, 80, OnRetryClicked, GameArt.Get("ui_retry"));
+            UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -275f), new Vector2(640f, 170f));
+
+            Button menu = UIFactory.CreatePillButton(c, "MenuButton", "Menu", new Vector2(460f, 130f), Teal, 60, OnMenuClicked);
+            UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -445f), new Vector2(460f, 130f));
         }
 
         /// <summary>
@@ -458,6 +527,10 @@ namespace MeoShip.UI
         /// <summary>While Playing: every PickEveryHeight climbed, pause the game and open the picker.</summary>
         private void Update()
         {
+            // Menu cat bobs gently (real time, so it also moves while paused).
+            if (menuCat != null && menuPanel.activeSelf)
+                menuCat.anchoredPosition = new Vector2(0f, 120f + Mathf.Sin(Time.unscaledTime * 3.5f) * 18f);
+
             if (pickerOpen || GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
             if (player == null) player = FindAnyObjectByType<MeoShip.Player.PlayerController>();
             if (player == null || player.HighestY < nextPickHeight) return;
@@ -500,16 +573,16 @@ namespace MeoShip.UI
                     bestAtRunStart = GetBestScore();
                     lastScore = 0;
                     scoreText.text = "0";
-                    bobaText.text = "Boba x 0";
+                    bobaText.text = "0";
                     SetHearts(3 + Upgrades.ExtraHearts, 3 + Upgrades.ExtraHearts);
                     break;
 
                 case GameState.GameOver:
                     int score = scoreManager != null ? scoreManager.Score : lastScore;
                     bool newBest = score > bestAtRunStart;
-                    goScoreText.text = "Score: " + score;
-                    goBestText.text = "Best: " + Mathf.Max(score, bestAtRunStart);
-                    goNewBestText.gameObject.SetActive(newBest);
+                    goScoreText.text = score.ToString();
+                    goBestText.text = Mathf.Max(score, bestAtRunStart).ToString();
+                    goNewBest.SetActive(newBest);
                     break;
             }
         }
@@ -532,7 +605,7 @@ namespace MeoShip.UI
         {
             lastScore = score;
             scoreText.text = score.ToString();
-            if (scoreManager != null) bobaText.text = "Boba x " + scoreManager.BobaCount;
+            if (scoreManager != null) bobaText.text = scoreManager.BobaCount.ToString();
         }
 
         /// <summary>Boba picked: punch the score text (scale up then back).</summary>
@@ -581,15 +654,25 @@ namespace MeoShip.UI
             upgradePanel.SetActive(false);
         }
 
-        /// <summary>Shows maxHp hearts (the rest are hidden) and fills the first currentHp of them.</summary>
+        /// <summary>Shows maxHp hearts (the rest are hidden); lost hearts turn grey and faded.</summary>
         private void SetHearts(int currentHp, int maxHp)
         {
+            bool art = hearts.Length > 0 && hearts[0].sprite != null;
             for (int i = 0; i < hearts.Length; i++)
             {
                 hearts[i].gameObject.SetActive(i < maxHp);
-                hearts[i].color = i < currentHp ? HeartFull : HeartEmpty;
+                bool full = i < currentHp;
+                hearts[i].color = art ? (full ? Color.white : HeartLost) : (full ? HeartFull : HeartEmpty);
             }
-            hpBox.rectTransform.sizeDelta = new Vector2(140f + Mathf.Min(maxHp, hearts.Length) * 100f, 130f);
+            float width = HeartsWidth(Mathf.Clamp(maxHp, 1, hearts.Length));
+            hpRoot.sizeDelta = new Vector2(width, HudPillHeight);
+
+            // With 4–5 hearts on a narrow phone the pill would run into the score pill (300 wide, centered):
+            // shrink it to fit the space left of the score.
+            float half = ((RectTransform)hpRoot.parent).rect.width * 0.5f;
+            float room = half - 150f - 20f - HpBoxPosition.x;
+            float scale = room > 0f ? Mathf.Min(1f, room / width) : 1f;
+            hpRoot.localScale = new Vector3(scale, scale, 1f);
         }
 
         private int GetBestScore()
@@ -599,20 +682,20 @@ namespace MeoShip.UI
 
         private void RefreshMenuBest()
         {
-            if (menuBestText != null) menuBestText.text = "Best: " + GetBestScore();
+            if (menuBestText != null) menuBestText.text = "Best " + GetBestScore();
         }
 
         private void RefreshMuteLabel()
         {
-            if (muteLabel == null) return;
+            if (muteIcon == null) return;
             bool muted = audioManager != null ? audioManager.IsMuted : PlayerPrefs.GetInt("muted", 0) == 1;
-            muteLabel.text = muted ? "Sound: OFF" : "Sound: ON";
+            muteIcon.sprite = GameArt.Get(muted ? "ui_sound_off" : "ui_sound_on");
         }
 
         /// <summary>Damage feedback: the HP box blinks red/cream and shakes a little (unscaled time).</summary>
         private IEnumerator FlashHp()
         {
-            RectTransform rt = hpBox.rectTransform;
+            RectTransform rt = hpRoot;
             Vector2 basePos = HpBoxPosition; // fixed rest position, safe even if a previous flash was interrupted
             Color flashColor = new Color(1f, 0.45f, 0.45f, 1f);
 
@@ -621,7 +704,7 @@ namespace MeoShip.UI
                 hpBox.color = flashColor;
                 rt.anchoredPosition = basePos + new Vector2(i % 2 == 0 ? 12f : -12f, 0f);
                 yield return new WaitForSecondsRealtime(0.07f);
-                hpBox.color = CreamSoft;
+                hpBox.color = Cream;
                 rt.anchoredPosition = basePos;
                 yield return new WaitForSecondsRealtime(0.07f);
             }

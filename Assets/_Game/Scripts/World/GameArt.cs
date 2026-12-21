@@ -68,6 +68,12 @@ namespace MeoShip.World
                     sprite = Sprite.Create(tex, rect, new Vector2(0.5f, pivotY), PlatformPixelsPerUnit, 0,
                         SpriteMeshType.FullRect, new Vector4(PlatformCap, 0f, PlatformCap, 0f));
                 }
+                else if (name == "ui_fill" || name == "ui_line")
+                {
+                    // UI pill parts: 9-sliced, the round ends stay round at any width (UIFactory.CreatePill).
+                    sprite = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), 100f, 0,
+                        SpriteMeshType.FullRect, new Vector4(63f, 63f, 63f, 63f));
+                }
                 else if (name.StartsWith("bg_"))
                 {
                     sprite = Sprite.Create(tex, rect, new Vector2(0.5f, 0.5f), BackgroundPixelsPerUnit, 0, SpriteMeshType.FullRect);
