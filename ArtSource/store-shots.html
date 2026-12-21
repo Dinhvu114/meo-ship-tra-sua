@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Catship - App Store screenshots</title>
+<!--
+  App Store screenshots, 1290 x 2796 (iPhone 6.7"/6.9" accepted size).
+  Rendered by ArtSource/export-store-shots.sh: open with "#<n>-<lang>", e.g. "#1-vi".
+  Game shots in store-raw/ come from the Mac build (AutoPilot -shotScale 3 in a 430x932 window).
+  Shot 4 is a collage of the 4 height-zone backgrounds from Assets/_Game/Resources/GameArt.
+-->
+<style>
+@font-face { font-family: Baloo; src: url("../Assets/_Game/Resources/Fonts/Baloo2-ExtraBold.ttf"); }
+html, body { margin: 0; width: 1290px; height: 2796px; overflow: hidden; }
+body { font-family: Baloo, sans-serif; background: linear-gradient(#ffe3d3, #fff6e6 45%, #ffe9ef); position: relative; }
+.cap { position: absolute; left: 70px; right: 70px; top: 150px; text-align: center; color: #4a2f22;
+       font-size: 128px; line-height: 1.05; letter-spacing: -1px; }
+.cap b { color: #e8879f; font-weight: inherit; }
+.phone { position: absolute; left: 155px; top: 560px; width: 980px; height: 2124px; border-radius: 90px;
+         border: 18px solid #4a2f22; overflow: hidden; background: #fff6e6;
+         box-shadow: 0 30px 0 rgba(74,47,34,.18); box-sizing: border-box; }
+.phone img.shot { width: 100%; height: 100%; object-fit: cover; display: block; }
+.zones { display: flex; flex-direction: column-reverse; height: 100%; }
+.zone { flex: 1; position: relative; background-size: cover; background-position: center; border-top: 10px solid #4a2f22; }
+.zone span { position: absolute; left: 36px; bottom: 30px; font-size: 64px; color: #4a2f22; background: #fff6e6;
+             border: 7px solid #4a2f22; border-radius: 60px; padding: 0 36px; }
+.zone img { position: absolute; right: 90px; top: 50%; height: 300px; transform: translateY(-50%); }
+</style></head>
+<body>
+<div class="cap" id="cap"></div>
+<div class="phone" id="phone"></div>
+<script>
+const ART = '../Assets/_Game/Resources/GameArt/';
+const SHOTS = {
+  1: { img: 'store-raw/1_street.jpg',  vi: 'Ship trà sữa<br><b>lên tận mây!</b>',          en: 'Deliver boba<br><b>to the sky!</b>' },
+  2: { img: 'store-raw/2_cards.jpg',   vi: 'Mỗi 50m,<br><b>chọn 1 thẻ nâng cấp</b>',       en: 'Pick an upgrade<br><b>every 50 m</b>' },
+  3: { img: 'store-raw/3_enemies.jpg', vi: 'Né chó,<br><b>dẫm bồ câu</b>',                 en: 'Dodge dogs,<br><b>stomp pigeons</b>' },
+  4: { zones: true,                    vi: 'Từ con phố<br><b>ra vũ trụ</b>',               en: 'From the street<br><b>to space</b>' },
+  5: { img: 'store-raw/5_jetpack.jpg', vi: 'Bạn leo được<br><b>bao cao?</b>',              en: 'How high<br><b>can you climb?</b>' },
+};
+const ZONES = [
+  ['bg_street', 'cat_idle', { vi: 'Con phố', en: 'Street' }],
+  ['bg_roof',   'cat_jump', { vi: 'Mái nhà', en: 'Rooftops' }],
+  ['bg_sky',    'cat_jump', { vi: 'Trên mây', en: 'Clouds' }],
+  ['bg_space',  'cat_jet',  { vi: 'Vũ trụ', en: 'Space' }],
+];
+const [n, lang] = (location.hash.slice(1) || '1-vi').split('-');
+const s = SHOTS[n];
+document.getElementById('cap').innerHTML = s[lang];
+const phone = document.getElementById('phone');
+if (s.zones) {
+  phone.innerHTML = '<div class="zones">' + ZONES.map(([bg, cat, label]) =>
+    `<div class="zone" style="background-image:url(${ART}${bg}.png)"><span>${label[lang]}</span><img src="${ART}${cat}.png"></div>`).join('') + '</div>';
+} else {
+  phone.innerHTML = `<img class="shot" src="${s.img}">`;
+}
+</script>
+</body></html>

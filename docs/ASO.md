@@ -2,8 +2,8 @@
 
 Bản nháp nội dung trang App Store cho phần ASO của môn học. Phát hành thật lên App Store nằm ngoài phạm vi (xem [SCOPE.md](SCOPE.md)), nên đây chỉ là bản mẫu để chấm điểm và dùng cho poster, bài đăng.
 
-- Ảnh chụp màn hình thật sẽ chụp **sau khi xong đợt chỉnh UI**. Ảnh trong `docs/screenshots/` hiện tại chỉ để tham khảo bố cục.
-- Icon: xem 3 phương án ở [aso/icon-concepts.html](aso/icon-concepts.html).
+- Ảnh App Store: [aso/screenshots/](aso/screenshots/) (xem mục Kế hoạch ảnh chụp màn hình).
+- Icon: đã chọn mẫu A trong [aso/icon-concepts.html](aso/icon-concepts.html); bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`.
 - Giới hạn ký tự theo App Store Connect. Số ký tự ghi trong ngoặc đã đếm sẵn (tính cả dấu tiếng Việt và khoảng trắng).
 
 ## Tên app (tối đa 30 ký tự)
@@ -106,7 +106,9 @@ Tác dụng thẻ lấy đúng theo `Assets/_Game/Scripts/Core/Upgrades.cs`. N�
 
 ## Kế hoạch ảnh chụp màn hình (5 ảnh, dọc 9:16)
 
-Chụp trên iPhone thật sau khi xong đợt chỉnh UI. Mỗi ảnh có một dòng chữ lớn phía trên, nền màu pastel cùng tông game.
+**Đã làm xong:** 10 ảnh (5 tiếng Việt, 5 tiếng Anh) trong [`aso/screenshots/`](aso/screenshots/), cỡ 1290 × 2796 (iPhone 6.7"/6.9"). Ảnh game chụp từ bản build thật ở độ phân giải gấp 3; ảnh 4 ghép 4 hình nền vùng độ cao của game. Làm lại bằng `ArtSource/export-store-shots.sh` (khung, chữ ở `ArtSource/store-shots.html`).
+
+Mỗi ảnh có một dòng chữ lớn phía trên, nền màu pastel cùng tông game.
 
 | # | Ảnh thể hiện | Chữ trên ảnh (VI) | Chữ trên ảnh (EN) |
 |---|---|---|---|
@@ -118,11 +120,11 @@ Chụp trên iPhone thật sau khi xong đợt chỉnh UI. Mỗi ảnh có một
 
 - Ảnh 1 quan trọng nhất (hiện trong kết quả tìm kiếm): phải thấy rõ con mèo và trà sữa.
 - Không đưa số liệu, đánh giá hay giải thưởng không có thật lên ảnh.
-- Kích thước: theo yêu cầu hiện tại của App Store Connect cho iPhone (kiểm tra lại khi xuất ảnh).
+- Kích thước: 1290 × 2796, đúng một cỡ App Store Connect nhận cho iPhone 6.7"/6.9".
 
 ## Việc nhóm cần chốt
 
 - [x] Tên app: **Catship**
-- [ ] Icon (xem `aso/icon-concepts.html`)
+- [x] Icon: **mẫu A** (mèo nảy lên trời). Bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`, đã gắn vào game
 - [x] Độ tuổi: **4+**
 - [ ] Rà lại mô tả nếu thẻ được chỉnh sau này
