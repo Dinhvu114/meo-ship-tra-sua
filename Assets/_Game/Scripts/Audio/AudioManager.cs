@@ -4,7 +4,9 @@ using MeoShip.Core;
 namespace MeoShip.Audio
 {
     /// <summary>
-    /// Plays procedurally generated SFX and BGM in response to GameEvents.
+    /// Plays SFX and BGM in response to GameEvents.
+    /// Clips are loaded from Resources/Audio (CC0 files, see docs/CREDITS.md);
+    /// if a file is missing, the procedurally generated clip is used instead.
     /// Two AudioSources: one for one-shot sound effects, one for the looping music.
     /// Mute state is saved in PlayerPrefs ("muted").
     /// </summary>
@@ -21,7 +23,7 @@ namespace MeoShip.Audio
         private AudioSource sfxSource;
         private AudioSource musicSource;
 
-        private AudioClip jumpClip, pickupClip, hitClip, stompClip, gameOverClip, bgmClip;
+        private AudioClip jumpClip, pickupClip, hitClip, stompClip, gameOverClip, clickClip, bgmClip;
 
         private int lastHp = -1; // -1 = no health event received yet
 
@@ -37,13 +39,14 @@ namespace MeoShip.Audio
             musicSource.loop = true;
             musicSource.volume = musicVolume;
 
-            // Generate every clip once at startup.
-            jumpClip = ProceduralAudio.CreateJump();
-            pickupClip = ProceduralAudio.CreatePickup();
-            hitClip = ProceduralAudio.CreateHit();
-            stompClip = ProceduralAudio.CreateStomp();
-            gameOverClip = ProceduralAudio.CreateGameOver();
-            bgmClip = ProceduralAudio.CreateBgm();
+            // Load every clip once at startup (file first, generated clip as fallback).
+            jumpClip = LoadClip("jump", ProceduralAudio.CreateJump);
+            pickupClip = LoadClip("pickup", ProceduralAudio.CreatePickup);
+            hitClip = LoadClip("hit", ProceduralAudio.CreateHit);
+            stompClip = LoadClip("stomp", ProceduralAudio.CreateStomp);
+            gameOverClip = LoadClip("gameover", ProceduralAudio.CreateGameOver);
+            clickClip = LoadClip("click", null); // no generated version: silent if missing
+            bgmClip = LoadClip("bgm", ProceduralAudio.CreateBgm);
             musicSource.clip = bgmClip;
 
             SetMuted(PlayerPrefs.GetInt(MutedKey, 0) == 1);
@@ -56,6 +59,7 @@ namespace MeoShip.Audio
             GameEvents.PlayerHealthChanged += OnHealthChanged;
             GameEvents.EnemyStomped += OnEnemyStomped;
             GameEvents.GameStateChanged += OnGameStateChanged;
+            Upgrades.Picked += OnUpgradePicked;
         }
 
         private void OnDisable()
@@ -65,6 +69,7 @@ namespace MeoShip.Audio
             GameEvents.PlayerHealthChanged -= OnHealthChanged;
             GameEvents.EnemyStomped -= OnEnemyStomped;
             GameEvents.GameStateChanged -= OnGameStateChanged;
+            Upgrades.Picked -= OnUpgradePicked;
         }
 
         /// <summary>Mutes/unmutes both sources and remembers the choice in PlayerPrefs.</summary>
@@ -77,6 +82,14 @@ namespace MeoShip.Audio
             PlayerPrefs.Save();
         }
 
+        /// <summary>Loads Resources/Audio/&lt;name&gt;; falls back to the generated clip when the file is missing.</summary>
+        private static AudioClip LoadClip(string name, System.Func<AudioClip> fallback)
+        {
+            AudioClip clip = Resources.Load<AudioClip>("Audio/" + name);
+            if (clip != null) return clip;
+            return fallback != null ? fallback() : null;
+        }
+
         // ---- Event handlers ----
 
         private void OnPlayerJumped() => PlaySfx(jumpClip, 0.6f);
@@ -84,6 +97,9 @@ namespace MeoShip.Audio
         private void OnCollectiblePicked(int value) => PlaySfx(pickupClip);
 
         private void OnEnemyStomped(Vector3 position) => PlaySfx(stompClip);
+
+        /// <summary>Soft UI click when the player picks an upgrade card.</summary>
+        private void OnUpgradePicked(UpgradeType type, int level) => PlaySfx(clickClip);
 
         /// <summary>Plays the hit sound only when HP goes DOWN (not on heal/reset).</summary>
         private void OnHealthChanged(int currentHp, int maxHp)
