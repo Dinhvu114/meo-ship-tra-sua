@@ -31,6 +31,8 @@ namespace MeoShip.Core
         public static event Action<int> CollectiblePicked;
         /// <summary>(position) Raised when the player stomps an enemy.</summary>
         public static event Action<Vector3> EnemyStomped;
+        /// <summary>(position, width) Raised when a breakable platform breaks under the player.</summary>
+        public static event Action<Vector3, float> PlatformBroken;
         /// <summary>(score) Raised by ScoreManager whenever the score changes.</summary>
         public static event Action<int> ScoreChanged;
 
@@ -42,6 +44,7 @@ namespace MeoShip.Core
         public static void RaiseCollectiblePicked(int value) => CollectiblePicked?.Invoke(value);
         public static void RaiseEnemyStomped(Vector3 pos) => EnemyStomped?.Invoke(pos);
         public static void RaiseScoreChanged(int score) => ScoreChanged?.Invoke(score);
+        public static void RaisePlatformBroken(Vector3 pos, float width) => PlatformBroken?.Invoke(pos, width);
 
         /// <summary>Clears all listeners. Needed when "Enter Play Mode Options" disables domain reload.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -49,6 +52,7 @@ namespace MeoShip.Core
         {
             GameStateChanged = null; PlayerHealthChanged = null; PlayerDied = null; PlayerJumped = null;
             PlatformSpawned = null; CollectiblePicked = null; EnemyStomped = null; ScoreChanged = null;
+            PlatformBroken = null;
         }
     }
 

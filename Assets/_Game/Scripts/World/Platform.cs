@@ -157,6 +157,7 @@ namespace MeoShip.World
             {
                 broken = true;
                 box.enabled = false;            // no more collisions
+                GameEvents.RaisePlatformBroken(transform.position, Width); // cardboard pieces fly (GameFx)
                 StartCoroutine(BreakRoutine());
             }
         }
