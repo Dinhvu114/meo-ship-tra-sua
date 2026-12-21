@@ -24,6 +24,7 @@ Final project for the Game Programming course (SOFT4004), CMC University.
 | [Git](https://git-scm.com/) | macOS: run `xcode-select --install` |
 | [GitHub CLI](https://cli.github.com/) (optional) | Makes login and pull requests easier: `gh auth login` |
 | Xcode (Mac only) | Only needed to run the game on an iPhone |
+| CocoaPods (Mac only) | Needed by Firebase for the iPhone build: `brew install cocoapods` |
 
 ### Clone and open the project
 
@@ -48,12 +49,22 @@ cd meo-ship-tra-sua
 ### Run on your iPhone
 
 1. In Xcode: **Settings → Accounts → +** and sign in with your Apple ID (free is fine).
-2. Export the Xcode project (**MeoShip → Build iOS**), then open `Builds/iOS/Unity-iPhone.xcodeproj`.
+2. Put the Firebase config file in place (see *Firebase* below), export the Xcode project (**MeoShip → Build iOS**), then open `Builds/iOS/Unity-iPhone.xcworkspace` (the **workspace**, not the `.xcodeproj`: Firebase comes in through CocoaPods).
 3. Select the **Unity-iPhone** target → **Signing & Capabilities** → tick **Automatically manage signing** → pick your **Personal Team**.
 4. Plug in your iPhone, tap **Trust**, turn on **Settings → Privacy & Security → Developer Mode**, then press **▶ Run** in Xcode.
 5. First launch only: on the iPhone, **Settings → General → VPN & Device Management** → trust your Apple ID.
 
 > Apps signed with a free Apple ID stop opening after 7 days. Run them again from Xcode to reinstall.
+
+### Firebase (Crashlytics + Analytics)
+
+The game sends crash reports and a few play events (`game_start`, `game_over`, `upgrade_picked`) to the Firebase project **catship-team**. It is only on in iPhone builds; the Editor and the Mac test build skip it.
+
+1. Ask the team to add your Google account to the Firebase project, then in the [Firebase console](https://console.firebase.google.com/) open **Catship → Project settings → Your apps → Catship iOS** and download **GoogleService-Info.plist**.
+2. Copy it to `Assets/GoogleService-Info.plist`. It is git-ignored on purpose (the repo is public), so never commit it.
+3. Install CocoaPods once (`brew install cocoapods`). The iOS export runs `pod install` by itself.
+
+Code: `Assets/_Game/Scripts/Analytics/FirebaseService.cs`. The Firebase desktop and Android native files are git-ignored too (too big, not needed for iOS).
 > Never commit your own Apple Team ID: each teammate signs with their own.
 
 ---
