@@ -33,6 +33,11 @@ namespace MeoShip.DebugTools
         float pickerSeenAt = -1f; bool pickerShot;
         static int runIndex;
 
+        // "-record <dir> -recordSeconds N": once the game is Playing, save every frame as a PNG at a fixed 30 fps
+        // (Time.captureFramerate), so a video can be made with ffmpeg. Static: keeps counting across Retry.
+        static string recordDir;
+        static int recordFrame, recordFrames;
+
         void Awake()
         {
             var args = Environment.GetCommandLineArgs();
@@ -45,6 +50,8 @@ namespace MeoShip.DebugTools
                 if (args[i] == "-autoplaySeconds") float.TryParse(args[i + 1], out seconds);
                 if (args[i] == "-shots") shotDir = args[i + 1];
                 if (args[i] == "-killAfter") float.TryParse(args[i + 1], out killAfter);
+                if (args[i] == "-record" && recordDir == null) { recordDir = args[i + 1]; Directory.CreateDirectory(recordDir); }
+                if (args[i] == "-recordSeconds" && recordFrames == 0 && float.TryParse(args[i + 1], out float rs)) recordFrames = Mathf.RoundToInt(rs * 30f);
             }
             if (launchQuitAt < 0f) launchQuitAt = Time.realtimeSinceStartup + seconds;
             quitAt = launchQuitAt;
@@ -125,6 +132,16 @@ namespace MeoShip.DebugTools
         }
 
         void Restart() => MeoShip.UI.GameManager.Instance?.Restart();
+
+        void LateUpdate()
+        {
+            if (recordDir == null || recordFrame >= recordFrames) return;
+            var gm = MeoShip.UI.GameManager.Instance;
+            if (recordFrame == 0 && (gm == null || gm.State != GameState.Playing)) return;
+            Time.captureFramerate = 30;
+            ScreenCapture.CaptureScreenshot(Path.Combine(recordDir, $"frame_{recordFrame:0000}.png"));
+            if (++recordFrame >= recordFrames) { Time.captureFramerate = 0; Debug.Log($"[AutoPilot] recorded {recordFrame} frames"); }
+        }
 
         void Update()
         {
