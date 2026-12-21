@@ -8,7 +8,7 @@ Final project for the Game Programming course (SOFT4004), CMC University.
 
 - **Engine:** Unity `6000.6.11f1` (Unity 6), C#, Input System, uGUI
 - **Platform:** iOS (iPhone), portrait
-- **Docs:** [Game scope](docs/SCOPE.md) · [Architecture contract](docs/ARCHITECTURE.md) · [Task board](docs/TASKS.md)
+- **Docs:** [Game scope](docs/SCOPE.md) · [Architecture contract](docs/ARCHITECTURE.md) · [Task board](docs/TASKS.md) · [Playtest plan](docs/PLAYTEST.md) · [App Store draft (ASO)](docs/ASO.md) · [Marketing plan](docs/MARKETING.md) · [Icon concepts](docs/aso/icon-concepts.html)
 - **Credits:** [Audio credits (all CC0)](docs/CREDITS.md)
 
 ---
