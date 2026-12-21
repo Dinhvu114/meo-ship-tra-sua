@@ -42,3 +42,14 @@ crashlytics-build.properties
 
 # Claude Code local worktrees and settings
 .claude/
+
+# Firebase config: per developer, download from the Firebase console (not committed, the repo is public)
+Assets/GoogleService-Info.plist
+Assets/GoogleService-Info.plist.meta
+Assets/StreamingAssets/google-services-desktop.json*
+# Firebase desktop/Android native files: big and not needed for the iOS game
+Assets/Firebase/Plugins/x86_64/
+Assets/Firebase/Plugins/x86_64.meta
+Assets/Firebase/m2repository/
+Assets/Firebase/m2repository.meta
+Assets/StreamingAssets.meta
