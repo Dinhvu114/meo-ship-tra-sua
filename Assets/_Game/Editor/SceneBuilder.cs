@@ -36,7 +36,7 @@ namespace MeoShip.EditorTools
         static void ConfigurePlayerSettings()
         {
             PlayerSettings.companyName = "CMC Game Team";
-            PlayerSettings.productName = "Meo Ship Tra Sua";
+            PlayerSettings.productName = "Catship"; // name under the icon on the iPhone
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS, "com.cmcgameteam.meoshiptrasua");
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.iOS.targetOSVersionString = "15.0";
