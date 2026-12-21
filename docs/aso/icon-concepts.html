@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mèo Ship Trà Sữa - App icon concepts</title>
+<!--
+  Three app icon concepts, drawn as inline SVG (1024 x 1024).
+  The cat, boba cup and platform functions are copied from ArtSource/game-art.html (approved style A),
+  so the cat looks exactly like in the game. Open this file in a browser.
+  App Store icons must be square with no transparency: iOS rounds the corners itself.
+  The rounded preview here only shows how it will look on the Home Screen.
+-->
+<style>
+  body { background:#f6efe4; font:15px Arial, sans-serif; color:#4a2f22; margin:24px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.note { margin:0 0 20px; max-width:900px; }
+  #concepts { display:flex; flex-wrap:wrap; gap:28px; }
+  .concept { background:#fff; border:2px solid #4a2f22; border-radius:18px; padding:16px; width:320px; }
+  .concept.recommended { border-color:#e8879f; box-shadow:0 0 0 4px #e8879f; }
+  .concept h2 { font-size:17px; margin:0 0 6px; }
+  .badge { display:inline-block; background:#e8879f; color:#fff; border-radius:10px; padding:2px 8px; font-size:12px; font-weight:bold; margin-left:6px; }
+  .big svg { width:288px; height:288px; display:block; }
+  .small { display:flex; align-items:flex-end; gap:14px; margin:12px 0 6px; }
+  .small svg { display:block; }
+  .small span { font-size:11px; color:#8a6a58; display:block; text-align:center; }
+  .concept ul { margin:8px 0 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<h1>Mèo Ship Trà Sữa — 3 phương án icon</h1>
+<p class="note">Vẽ bằng đúng hàm vẽ trong <code>ArtSource/game-art.html</code>. Mỗi phương án có bản lớn và bản nhỏ (60 px, 120 px) để xem còn nhận ra ở kích thước thật trên màn hình chính không.</p>
+<div id="concepts"></div>
+
+<script>
+// ---------- Copied from ArtSource/game-art.html (style A). Keep in sync if the cat changes. ----------
+const PAL = {
+  line:'#4a2f22', body:'#f4a457', belly:'#fff1dc', helmet:'#e8879f', stripe:'#fff5f8', box:'#e9c08f', boxLogo:'#e8879f',
+  cheek:'#f59aa8', eye:'#3a2418', dog:'#b98257', dogSnout:'#f7e2c2', dogEar:'#8d5a38', collar:'#d9534f',
+  bird:'#8695b8', wing:'#6b7aa0', beak:'#f2b33d', tea:'#d9a774', pearl:'#4a2f22', lid:'#ffffff', straw:'#e8879f'
+};
+const S = (d, fill, sw=2.5, extra='') => `<path d="${d}" fill="${fill}" stroke="${PAL.line}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const E = (cx,cy,rx,ry,fill,sw=2.5) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${sw?`stroke="${PAL.line}" stroke-width="${sw}"`:''}/>`;
+
+function cat(mode='idle') {
+  const p = PAL;
+  const flames = mode==='jet' ? `<path d="M-30 18 q3 14 7 18 q4 -4 7 -18z" fill="#ffb347" stroke="${p.line}" stroke-width="2"/><path d="M-26 18 q1 8 3 11 q2 -3 3 -11z" fill="#fff1a8"/>` : '';
+  const eyes = mode==='hurt'
+    ? `<path d="M-10 -6 l5 3 l-5 3 M10 -6 l-5 3 l5 3" fill="none" stroke="${p.line}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`
+    : `${E(-7,-3,2.7,3.3,p.eye,0)}${E(7,-3,2.7,3.3,p.eye,0)}<circle cx="-6" cy="-4.4" r="1" fill="#fff"/><circle cx="8" cy="-4.4" r="1" fill="#fff"/>`;
+  const mouth = mode==='hurt' ? `<ellipse cx="0" cy="6" rx="2.6" ry="2" fill="${p.line}"/>` : `<path d="M-4 4.5 q2 2.6 4 0 q2 2.6 4 0" fill="none" stroke="${p.line}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const arms = mode==='jump' ? `${S('M-11 8 q-10 -6 -12 -17','none',7)}${S('M11 8 q10 -6 12 -17','none',7)}<path d="M-11 8 q-10 -6 -12 -17 M11 8 q10 -6 12 -17" fill="none" stroke="${p.body}" stroke-width="3" stroke-linecap="round"/>` : '';
+  return `<g>
+    ${flames}
+    ${S('M-31 -6 h17 v24 h-17z', p.box)}<circle cx="-22.5" cy="6" r="4" fill="${p.boxLogo}"/>
+    ${S('M14 16 q18 -2 15 -20','none',7)}<path d="M14 16 q18 -2 15 -20" fill="none" stroke="${p.body}" stroke-width="3" stroke-linecap="round"/>
+    ${E(0,13,15,13,p.body)}${E(0,16,8,8,p.belly,0)}
+    ${E(-7,26,5.5,3.6,p.belly,2)}${E(7,26,5.5,3.6,p.belly,2)}
+    ${arms}
+    ${S('M-17 -16 L-15 -33 L-4 -24 Z', p.body)}${S('M17 -16 L15 -33 L4 -24 Z', p.body)}
+    <path d="M-14.5 -19 L-13.8 -28 L-8 -23Z M14.5 -19 L13.8 -28 L8 -23Z" fill="${p.cheek}"/>
+    ${E(0,-9,19,16,p.body)}
+    ${S('M-19 -12 A19 15 0 0 1 19 -12 Z', p.helmet)}
+    <path d="M0 -26 v12" stroke="${p.stripe}" stroke-width="4" stroke-linecap="round"/>
+    ${S('M-21 -14.5 h42 v4.5 h-42z', p.stripe, 2)}
+    ${eyes}
+    <path d="M-1.6 1.6 h3.2 l-1.6 1.9z" fill="${p.line}"/>
+    ${mouth}
+    ${E(-12.5,3,3.6,2.2,p.cheek,0)}${E(12.5,3,3.6,2.2,p.cheek,0)}
+  </g>`;
+}
+function boba() {
+  const p = PAL;
+  return `<g>
+    <rect x="1" y="-22" width="3.6" height="14" rx="1.8" fill="${p.straw}" stroke="${p.line}" stroke-width="1.6" transform="rotate(14)"/>
+    ${S('M-9 -6 L9 -6 L6.5 12 Q6 14 4 14 L-4 14 Q-6 14 -6.5 12Z', p.tea, 2)}
+    ${S('M-10.5 -10 h21 v4.5 h-21z', p.lid, 2)}
+    <circle cx="-3" cy="9" r="2" fill="${p.pearl}"/><circle cx="2" cy="10" r="2" fill="${p.pearl}"/><circle cx="-0.5" cy="5.6" r="2" fill="${p.pearl}"/><circle cx="4" cy="6" r="1.8" fill="${p.pearl}"/>
+  </g>`;
+}
+const L = PAL.line;
+function platStreet() {
+  let s = '';
+  for (let x=16, i=0; x<=208; x+=32, i++) s += `<circle cx="${x}" cy="30" r="15" fill="${i%2?'#fff6e6':'#7cc57a'}" stroke="${L}" stroke-width="3.5"/>`;
+  s += `<rect x="2" y="2" width="220" height="28" rx="12" fill="#7cc57a"/>`;
+  for (let x=16; x<208; x+=32) s += `<rect x="${x+16}" y="2" width="16" height="28" fill="#fff6e6"/>`;
+  return s + `<rect x="2" y="2" width="220" height="28" rx="12" fill="none" stroke="${L}" stroke-width="4"/>`;
+}
+// ---------- End of copied code ----------
+
+const at = (x, y, sc, inner) => `<g transform="translate(${x} ${y}) scale(${sc})">${inner}</g>`;
+const cloud = (x, y, k, op=1) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity="${op}"><ellipse cx="0" cy="0" rx="22" ry="10"/><ellipse cx="-12" cy="2" rx="14" ry="10"/><ellipse cx="13" cy="-4" rx="14" ry="10"/></g>`;
+const sparkle = (x, y, k, c='#fff') => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="${c}"/>`;
+
+// Concept A: the cat jumps off a street awning into a sunset sky with a boba cup (gameplay moment).
+function iconA(id) {
+  return `<defs><linearGradient id="${id}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc9ae"/><stop offset="1" stop-color="#fff3e2"/></linearGradient></defs>
+    <rect width="1024" height="1024" fill="url(#${id}sky)"/>
+    <circle cx="790" cy="230" r="120" fill="#fff4d6"/>
+    ${cloud(210, 250, 5)}${cloud(820, 560, 3.6, .9)}
+    ${at(120, 820, 3.5, platStreet())}
+    ${at(470, 500, 10.6, cat('jump'))}
+    ${at(800, 330, 7.2, `<g transform="rotate(12)">${boba()}</g>`)}
+    ${sparkle(660, 170, 3.2)}${sparkle(905, 470, 2.2)}${sparkle(170, 520, 2.4)}`;
+}
+// Concept B: big cat face close-up on pink, a boba cup in the corner (most readable at small sizes).
+function iconB(id) {
+  return `<defs><radialGradient id="${id}bg" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#ffe6ec"/><stop offset="1" stop-color="#f6b3c3"/></radialGradient></defs>
+    <rect width="1024" height="1024" fill="url(#${id}bg)"/>
+    ${sparkle(170, 190, 3.4)}${sparkle(860, 170, 2.6)}${sparkle(130, 640, 2.2)}
+    ${at(512, 640, 19, cat('idle'))}
+    ${at(830, 800, 9, `<g transform="rotate(-10)">${boba()}</g>`)}`;
+}
+// Concept C: a giant boba cup with the cat peeking out from behind it (brand = bubble tea first).
+function iconC(id) {
+  return `<defs><linearGradient id="${id}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6d4"/><stop offset="1" stop-color="#eef8f1"/></linearGradient></defs>
+    <rect width="1024" height="1024" fill="url(#${id}bg)"/>
+    ${cloud(200, 230, 4.2)}${cloud(860, 320, 3)}
+    ${at(330, 410, 10.5, `<g transform="rotate(-14)">${cat('jump')}</g>`)}
+    ${at(590, 650, 23, boba())}
+    ${sparkle(840, 760, 3)}${sparkle(150, 820, 2.4)}`;
+}
+
+function iconSvg(drawFn, id, size) {
+  const r = 225; // iOS-like corner radius preview (about 22% of 1024)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="${size}" height="${size}">
+    <defs><clipPath id="${id}clip"><rect width="1024" height="1024" rx="${r}"/></clipPath></defs>
+    <g clip-path="url(#${id}clip)">${drawFn(id)}</g>
+    <rect x="2" y="2" width="1020" height="1020" rx="${r}" fill="none" stroke="${PAL.line}" stroke-opacity=".25" stroke-width="4"/>
+  </svg>`;
+}
+
+const CONCEPTS = [
+  { fn: iconA, key: 'A', title: 'A. Nhảy lên trời', recommended: true,
+    notes: ['Kể đúng gameplay: mèo nảy từ mái hiên, trà sữa bay phía trên', 'Cùng nền và tông màu với màn chơi đầu tiên', 'Ở 60 px vẫn thấy mũ hồng, mèo cam và ly trà sữa'] },
+  { fn: iconB, key: 'B', title: 'B. Mặt mèo cận cảnh', recommended: false,
+    notes: ['Dễ nhận ra nhất ở kích thước nhỏ', 'Nhân vật rõ, nhưng không nói gì về chuyện nhảy lên cao', 'Thân và thùng trà sữa bị cắt'] },
+  { fn: iconC, key: 'C', title: 'C. Ly trà sữa khổng lồ', recommended: false,
+    notes: ['Trà sữa là thứ người ta thấy đầu tiên', 'Mèo nhỏ hơn, khó thấy ở 60 px', 'Màu xanh mint khác tông với game'] },
+];
+
+const root = document.getElementById('concepts');
+for (const c of CONCEPTS) {
+  const div = document.createElement('div');
+  div.className = 'concept' + (c.recommended ? ' recommended' : '');
+  div.innerHTML = `<h2>${c.title}${c.recommended ? '<span class="badge">ĐỀ XUẤT</span>' : ''}</h2>
+    <div class="big">${iconSvg(c.fn, 'big' + c.key, 288)}</div>
+    <div class="small">
+      <div>${iconSvg(c.fn, 's60' + c.key, 60)}<span>60 px</span></div>
+      <div>${iconSvg(c.fn, 's120' + c.key, 120)}<span>120 px</span></div>
+    </div>
+    <ul>${c.notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  root.append(div);
+}
+</script>
+</body>
+</html>
