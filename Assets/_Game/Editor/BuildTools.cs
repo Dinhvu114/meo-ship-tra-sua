@@ -29,8 +29,21 @@ namespace MeoShip.EditorTools
             Build(BuildTarget.iOS, "Builds/iOS");
         }
 
+        const string IconPath = "Assets/_Game/Icon/AppIcon.png";
+
+        /// <summary>Sets the app icon (concept A, rendered by ArtSource/export-icon.sh) as the default icon for every platform.</summary>
+        [MenuItem("MeoShip/Apply app icon")]
+        public static void ApplyIcon()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+            if (icon == null) { Debug.LogWarning("[BuildTools] no icon at " + IconPath); return; }
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            AssetDatabase.SaveAssets();
+        }
+
         static void Build(BuildTarget target, string path)
         {
+            ApplyIcon();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = Scenes,

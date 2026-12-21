@@ -36,6 +36,12 @@ namespace MeoShip.DebugTools
         // "-record <dir> -recordSeconds N": once the game is Playing, save every frame as a PNG at a fixed 30 fps
         // (Time.captureFramerate), so a video can be made with ffmpeg. Static: keeps counting across Retry.
         static string recordDir;
+
+        // Store screenshots: "-shotScale 3" saves shots at 3x the window size (430x932 window -> 1290x2796),
+        // "-shotEvery 1.5" sets the seconds between shots, "-preferCard Jetpack" picks that card when it is offered.
+        static int shotScale = 1;
+        static float shotEvery = 4f;
+        static string preferCard;
         static int recordFrame, recordFrames;
 
         void Awake()
@@ -49,6 +55,9 @@ namespace MeoShip.DebugTools
             {
                 if (args[i] == "-autoplaySeconds") float.TryParse(args[i + 1], out seconds);
                 if (args[i] == "-shots") shotDir = args[i + 1];
+                if (args[i] == "-shotScale") int.TryParse(args[i + 1], out shotScale);
+                if (args[i] == "-shotEvery") float.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out shotEvery);
+                if (args[i] == "-preferCard") preferCard = args[i + 1];
                 if (args[i] == "-killAfter") float.TryParse(args[i + 1], out killAfter);
                 if (args[i] == "-record" && recordDir == null) { recordDir = args[i + 1]; Directory.CreateDirectory(recordDir); }
                 if (args[i] == "-recordSeconds" && recordFrames == 0 && float.TryParse(args[i + 1], out float rs)) recordFrames = Mathf.RoundToInt(rs * 30f);
@@ -113,11 +122,19 @@ namespace MeoShip.DebugTools
             float since = Time.realtimeSinceStartup - pickerSeenAt;
             if (!pickerShot && since > 0.6f && shotDir != null)
             {
-                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}_picker.png"));
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}_picker.png"), Mathf.Max(1, shotScale));
                 pickerShot = true;
             }
             if (since < 0.9f) return;
 
+            if (!string.IsNullOrEmpty(preferCard))
+                for (int c = 0; c < 3; c++)
+                {
+                    var other = GameObject.Find("Card" + c);
+                    if (other == null) continue;
+                    foreach (var t in other.GetComponentsInChildren<Text>())
+                        if (t.text.IndexOf(preferCard, StringComparison.OrdinalIgnoreCase) >= 0) { card = other; break; }
+                }
             card.GetComponent<Button>().onClick.Invoke();
             var health = player ? player.GetComponent<PlayerHealth>() : null;
             Debug.Log($"[AutoPilot] picked a card:{CardLevels()} | resumed={Time.timeScale == 1f} jumpX={Upgrades.JumpMultiplier:F2} " +
@@ -155,8 +172,8 @@ namespace MeoShip.DebugTools
 
             if (shotDir != null && Time.realtimeSinceStartup >= nextShot)
             {
-                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}.png"));
-                nextShot = Time.realtimeSinceStartup + 4f;
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, $"shot_{shotIndex++:00}.png"), Mathf.Max(1, shotScale));
+                nextShot = Time.realtimeSinceStartup + shotEvery;
                 Debug.Log($"[AutoPilot] t={Time.realtimeSinceStartup:F0}s state={MeoShip.UI.GameManager.Instance?.State} y={(player ? player.transform.position.y : 0):F1} best={bestHeight:F1}");
             }
 
