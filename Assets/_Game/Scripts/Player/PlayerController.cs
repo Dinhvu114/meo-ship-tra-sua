@@ -21,9 +21,6 @@ namespace MeoShip.Player
 
         [Tooltip("Upward speed while the Jetpack card is flying the cat.")]
         public float jetpackSpeed = 16f;
-        [Tooltip("Sprite tint while flying with the jetpack.")]
-        [SerializeField] private Color jetpackTint = new Color(1f, 0.75f, 0.45f, 1f);
-
         [Tooltip("How long steering is disabled after a knockback, so the push is visible.")]
         [SerializeField] private float knockbackLockTime = 0.25f;
         [Tooltip("Blink speed (on/off switches per second) while invincible.")]
@@ -60,6 +57,7 @@ namespace MeoShip.Player
             baseScale = transform.localScale;
             HighestY = transform.position.y;
             Body.simulated = false;
+            if (GetComponent<PlayerSkin>() == null) gameObject.AddComponent<PlayerSkin>(); // poses from GameArt
         }
 
         private void OnEnable()
@@ -210,14 +208,12 @@ namespace MeoShip.Player
         {
             if (seconds <= 0f) return;
             jetpackTimer = seconds;
-            if (health != null) health.GrantInvincibility(seconds + 0.5f);
-            if (sprite != null) sprite.color = jetpackTint;
+            if (health != null) health.GrantInvincibility(seconds + 0.5f); // PlayerSkin shows the jetpack pose
         }
 
         private void StopJetpack()
         {
             jetpackTimer = 0f;
-            if (sprite != null) sprite.color = Color.white;
         }
 
         /// <summary>

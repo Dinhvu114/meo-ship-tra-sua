@@ -44,6 +44,9 @@ namespace MeoShip.World
         void Awake()
         {
             GetComponent<CircleCollider2D>().isTrigger = true;
+            Sprite art = GameArt.Get("boba");
+            var sr = GetComponent<SpriteRenderer>();
+            if (art != null && sr != null) sr.sprite = art;
         }
 
         /// <summary>

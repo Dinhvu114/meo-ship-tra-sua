@@ -9,6 +9,8 @@ namespace MeoShip.Enemies
     /// </summary>
     public class PatrolEnemy : EnemyBase
     {
+        protected override string ArtName => "dog";
+
         /// <summary>Walking speed in world units per second.</summary>
         public float speed = 1.5f;
         /// <summary>Distance kept from the platform edges so the dog doesn't hang over them.</summary>

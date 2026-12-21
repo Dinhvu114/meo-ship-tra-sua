@@ -20,6 +20,8 @@ namespace MeoShip.Enemies
     /// </summary>
     public class ChaserEnemy : EnemyBase
     {
+        protected override string ArtName => "bird";
+
         /// <summary>Horizontal chase speed in world units per second.</summary>
         public float speed = 2.5f;
         /// <summary>Distance at which the bird notices the player (Idle → Chase).</summary>
