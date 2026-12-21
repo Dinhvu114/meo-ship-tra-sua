@@ -1,4 +1,4 @@
-# Mèo Ship Trà Sữa — Kế hoạch marketing và sự kiện ở trường
+# Catship (Mèo Ship Trà Sữa) — Kế hoạch marketing và sự kiện ở trường
 
 Kế hoạch cho phần "marketing sự kiện" trong tiêu chí chấm điểm. Game không phát hành lên App Store (xem [SCOPE.md](SCOPE.md)), nên mục tiêu là: nhiều bạn trong trường biết đến game, chơi thử trên máy của nhóm hoặc bản cài thử, và nhóm có số liệu thật để đưa vào báo cáo.
 
@@ -43,21 +43,52 @@ Ngày 1 là ngày nhóm bắt đầu đăng. Mỗi bài ngắn, có hình hoặc
 | 13 | TikTok | Video tổng hợp: "Game sinh viên tự làm trong 3 tuần" |
 | 14 | Facebook, Zalo | Cảm ơn và tổng kết số liệu (lấy đúng số từ Firebase và form) |
 
-## Ý tưởng sự kiện ở trường: "Ship Trà Sữa Lên Mây"
+## Sự kiện ở trường: "Catship Challenge" (đã chốt)
 
-- **Hình thức:** thi điểm cao trong 1 buổi (ví dụ giờ nghỉ trưa) ở căng-tin hoặc sảnh.
-- **Cách chơi:** mỗi người 3 lượt trên iPhone của nhóm, lấy điểm cao nhất. Một người của nhóm ghi điểm vào bảng.
-- **Giải thưởng:** 3 người điểm cao nhất mỗi người 1 ly trà sữa. Thêm 1 ly "may mắn" bốc thăm từ người đã điền form góp ý.
-- **Poster QR** (khổ A3/A4): hình mèo shipper + tên game + "Leo cao nhất, nhận trà sữa!" + thời gian, địa điểm + mã QR dẫn đến form đăng ký/góp ý.
-- **Bảng xếp hạng giấy:** cập nhật trực tiếp, chụp ảnh đăng lên Zalo/Facebook.
-- **Thu thập:** số người chơi, điểm, góp ý qua form. Chỉ hỏi tên hoặc biệt danh, không thu số điện thoại nếu không cần.
+Game đơn giản, chơi 1–2 phút một lượt, nên sự kiện cũng giữ đơn giản: **một bàn thi điểm cao trong giờ nghỉ trưa**. Ai đi ngang qua cũng chơi được ngay, không cần cài gì.
 
-Chuẩn bị:
-- [ ] Xin phép nơi tổ chức (căng-tin / phòng công tác sinh viên)
-- [ ] 2 iPhone đã cài bản build mới (cài lại trong vòng 7 ngày trước sự kiện vì chứng chỉ miễn phí hết hạn)
-- [ ] Sạc dự phòng, bảng điểm, bút
-- [ ] Poster QR in sẵn, form Google đã kiểm tra
+### Thời gian và địa điểm
+
+- **Khi nào:** 1 buổi trưa trong tuần 3, khoảng 11:30–13:00, trước buổi bảo vệ ít nhất 3 ngày để kịp đưa số liệu vào báo cáo.
+- **Ở đâu:** sảnh tầng 1 hoặc căng-tin, chỗ đông người qua lại. Cần xin phép phòng công tác sinh viên trước 1 tuần.
+- **Dự phòng:** nếu không xin được chỗ, tổ chức ngay trong lớp vào giờ giải lao của buổi học môn Lập trình game.
+
+### Cách chơi
+
+1. Người chơi ghi biệt danh vào bảng (hoặc quét QR điền form).
+2. Mỗi người **3 lượt**, tính điểm cao nhất. Một thành viên nhóm đứng cạnh ghi điểm.
+3. Bảng xếp hạng giấy dán ngay tại bàn, cập nhật sau mỗi người chơi.
+4. Kết thúc lúc 13:00: chụp bảng xếp hạng, trao giải.
+
+### Giải thưởng
+
+- **Top 3** điểm cao nhất: mỗi người 1 ly trà sữa (đúng chủ đề game).
+- **1 ly may mắn:** bốc thăm trong số người đã điền form góp ý, để khuyến khích góp ý.
+
+### Phân công (4 người)
+
+| Người | Việc trong buổi |
+|---|---|
+| Producer | Đứng bàn, mời người qua đường, giải thích luật trong 1 câu |
+| Gameplay Lead | Cầm máy 1, ghi điểm |
+| Systems Engineer | Cầm máy 2, ghi điểm, theo dõi lỗi/crash |
+| Artist & UX | Chụp ảnh, quay clip ngắn cho TikTok, cập nhật bảng xếp hạng |
+
+### Chuẩn bị
+
+- [ ] Xin phép nơi tổ chức (trước 1 tuần)
+- [ ] 2 iPhone đã cài bản build mới nhất (cài lại trong vòng 7 ngày trước sự kiện vì chứng chỉ miễn phí hết hạn), sạc đầy, mang sạc dự phòng
 - [ ] Xóa kỷ lục cũ trên máy trước khi bắt đầu
+- [ ] Poster QR A3: hình mèo + "Catship Challenge — Leo cao nhất, nhận trà sữa!" + giờ, địa điểm + QR dẫn tới form góp ý
+- [ ] Bảng xếp hạng giấy, bút
+- [ ] Đăng thông báo lên Zalo lớp và nhóm Facebook trước 2 ngày, nhắc lại sáng hôm đó
+
+### Sau sự kiện (đưa vào báo cáo)
+
+- Số người chơi, số lượt, điểm cao nhất, thời gian chơi trung bình (Firebase Analytics nếu đã gắn, không thì đếm trên bảng giấy).
+- Số lần crash (Firebase Crashlytics hoặc ghi tay).
+- 3–5 góp ý hay nhất từ form, và nhóm sửa gì sau đó.
+- Ảnh bàn sự kiện và bảng xếp hạng.
 
 ## Chỉ số thành công
 
@@ -88,6 +119,6 @@ Giá trên là ước lượng, cập nhật lại theo giá thực tế khi mua
 
 ## Việc nhóm cần chốt
 
-- [ ] Có làm sự kiện thi điểm cao không, ngày nào, ở đâu
+- [x] Sự kiện: Catship Challenge, trưa 1 ngày trong tuần 3 (chọn ngày cụ thể khi xin phép)
 - [ ] Dùng tài khoản TikTok nào (tạo mới cho game hay dùng tài khoản cá nhân)
-- [ ] Ngân sách: 0đ hay có giải thưởng trà sữa
+- [ ] Ngân sách: đề xuất khoảng 160.000–260.000đ (4 ly trà sữa + in poster), chia đều 4 người

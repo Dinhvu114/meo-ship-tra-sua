@@ -1,4 +1,4 @@
-# Mèo Ship Trà Sữa — Bản nháp trang App Store (ASO)
+# Catship (Mèo Ship Trà Sữa) — Bản nháp trang App Store (ASO)
 
 Bản nháp nội dung trang App Store cho phần ASO của môn học. Phát hành thật lên App Store nằm ngoài phạm vi (xem [SCOPE.md](SCOPE.md)), nên đây chỉ là bản mẫu để chấm điểm và dùng cho poster, bài đăng.
 
@@ -8,28 +8,25 @@ Bản nháp nội dung trang App Store cho phần ASO của môn học. Phát h�
 
 ## Tên app (tối đa 30 ký tự)
 
-| Phương án | Ký tự | Nhận xét |
-|---|---|---|
-| **Mèo Ship Trà Sữa: Boba Jump** | 27 | **Đề xuất.** Giữ tên gốc, thêm "Boba Jump" để người tìm bằng tiếng Anh cũng thấy, nói luôn thể loại |
-| Mèo Ship Trà Sữa | 16 | Ngắn, dễ nhớ, nhưng bỏ phí 14 ký tự từ khóa |
-| Mèo Ship Trà Sữa: Nhảy Mái Nhà | 30 | Thuần Việt, nhưng không có từ khóa tiếng Anh |
-| Boba Cat: Mèo Ship Trà Sữa | 26 | Hợp người nước ngoài, nhưng tên tiếng Việt bị đẩy ra sau |
+**Đã chốt: `Catship`** (7 ký tự). Ngắn, dễ nhớ, đọc được cả tiếng Việt lẫn tiếng Anh. Tên này cũng là tên hiện dưới icon trên iPhone (Player Settings > Product Name).
+
+Tên tiếng Việt "Mèo Ship Trà Sữa" chuyển xuống phụ đề, để người tìm bằng tiếng Việt vẫn thấy game.
 
 ## Phụ đề / Subtitle (tối đa 30 ký tự)
 
-- **Tiếng Việt (đề xuất):** `Nhảy lên mây, giao trà sữa!` (27)
-- Tiếng Anh: `A cozy cat jumper with boba` (27)
+- **Tiếng Việt (đề xuất):** `Mèo Ship Trà Sữa` (16)
+- Tiếng Anh: `Cat delivers bubble tea` (23)
 
 ## Từ khóa / Keywords (tối đa 100 ký tự)
 
 ```
-cat,bubble tea,milk tea,endless,jumper,platformer,leo cao,vô tận,shipper,dễ thương,cute,cozy,arcade
+boba,bubble tea,milk tea,jump,jumper,endless,leo cao,nhảy,vô tận,shipper,dễ thương,cute,cozy,arcade
 ```
 
 (99 ký tự)
 
 - Phân cách bằng dấu phẩy, không có khoảng trắng sau dấu phẩy.
-- Không lặp lại từ đã có trong tên và phụ đề (mèo, trà sữa, boba, jump, nhảy, mây, giao), vì App Store đã tính các từ đó.
+- Không lặp lại từ đã có trong tên và phụ đề (catship, mèo, ship, trà sữa), vì App Store đã tính các từ đó.
 
 ## Văn bản quảng cáo / Promotional text (tối đa 170 ký tự)
 
@@ -41,7 +38,7 @@ cat,bubble tea,milk tea,endless,jumper,platformer,leo cao,vô tận,shipper,dễ
 ### Tiếng Việt
 
 ```
-Mèo Ship Trà Sữa là game nhảy lên vô tận dễ thương, chơi bằng một ngón tay.
+Catship (Mèo Ship Trà Sữa) là game nhảy lên vô tận dễ thương, chơi bằng một ngón tay.
 
 Chú mèo shipper đội mũ bảo hiểm hồng, đeo thùng trà sữa sau lưng, nảy từ mái hiên này sang mái ngói khác để giao đơn. Càng leo cao, khung cảnh càng đổi: từ con phố, lên mái nhà lúc hoàng hôn, vượt qua những đám mây rồi ra tận vũ trụ.
 
@@ -69,7 +66,7 @@ Game được làm bởi một nhóm sinh viên Trường Đại học CMC, đ�
 ### English
 
 ```
-Mèo Ship Trà Sữa ("Shipper Cat Delivers Bubble Tea") is a cute one-thumb endless jumper.
+Catship ("Mèo Ship Trà Sữa", the shipper cat who delivers bubble tea) is a cute one-thumb endless jumper.
 
 A shipper cat in a pink helmet, with a box of bubble tea on its back, bounces from awning to roof tile to make its delivery. The higher you climb, the more the world changes: from the street, to the rooftops at sunset, above the clouds and into outer space.
 
@@ -103,7 +100,7 @@ Tác dụng thẻ lấy đúng theo `Assets/_Game/Scripts/Core/Upgrades.cs`. N�
 | Danh mục chính | Games | |
 | Danh mục phụ (Game) | Arcade | Endless jumper, lượt chơi ngắn |
 | Danh mục phụ 2 | Casual | Điều khiển một ngón, phong cách cozy |
-| Độ tuổi | 4+ hoặc 9+ | Trả lời bảng câu hỏi của App Store Connect. Dẫm lên chó/chim kiểu hoạt hình: nếu chọn "Infrequent/Mild Cartoon or Fantasy Violence" thì thành 9+, nếu không thì 4+ |
+| Độ tuổi | **4+ (đã chốt)** | Nhóm muốn game hợp với trẻ từ 5 tuổi. Kẻ địch chỉ bị dẫm biến mất, không có máu hay cảnh đau, nên khi trả lời bảng câu hỏi App Store Connect chọn "None" cho mục bạo lực hoạt hình. Nếu Apple vẫn xếp 9+ thì cũng chấp nhận được |
 | Mua trong app / Quảng cáo | Không | Nằm ngoài phạm vi |
 | Thu thập dữ liệu | Có (Firebase Analytics, Crashlytics) | Phải khai báo trong App Privacy: dữ liệu chẩn đoán và dữ liệu sử dụng, không gắn với danh tính |
 
@@ -125,7 +122,7 @@ Chụp trên iPhone thật sau khi xong đợt chỉnh UI. Mỗi ảnh có một
 
 ## Việc nhóm cần chốt
 
-- [ ] Tên app (đề xuất: Mèo Ship Trà Sữa: Boba Jump)
+- [x] Tên app: **Catship**
 - [ ] Icon (xem `aso/icon-concepts.html`)
-- [ ] Độ tuổi 4+ hay 9+
+- [x] Độ tuổi: **4+**
 - [ ] Rà lại mô tả nếu thẻ được chỉnh sau này
