@@ -130,7 +130,7 @@ function iconSvg(drawFn, id, size) {
 }
 
 const CONCEPTS = [
-  { fn: iconA, key: 'A', title: 'A. Nhảy lên trời', recommended: true,
+  { fn: iconA, key: 'A', title: 'A. Nhảy lên trời (đã chọn)', recommended: true,
     notes: ['Kể đúng gameplay: mèo nảy từ mái hiên, trà sữa bay phía trên', 'Cùng nền và tông màu với màn chơi đầu tiên', 'Ở 60 px vẫn thấy mũ hồng, mèo cam và ly trà sữa'] },
   { fn: iconB, key: 'B', title: 'B. Mặt mèo cận cảnh', recommended: false,
     notes: ['Dễ nhận ra nhất ở kích thước nhỏ', 'Nhân vật rõ, nhưng không nói gì về chuyện nhảy lên cao', 'Thân và thùng trà sữa bị cắt'] },
@@ -138,8 +138,14 @@ const CONCEPTS = [
     notes: ['Trà sữa là thứ người ta thấy đầu tiên', 'Mèo nhỏ hơn, khó thấy ở 60 px', 'Màu xanh mint khác tông với game'] },
 ];
 
+// Export mode (used by ArtSource/export-icon.sh): "#export" shows only the chosen icon A, full-bleed
+// 1024 x 1024 with square corners (iOS rounds the corners itself).
+if (location.hash === '#export') {
+  document.body.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" style="display:block">${iconA('exp')}</svg>`;
+  document.body.style.cssText = 'margin:0;overflow:hidden';
+}
 const root = document.getElementById('concepts');
-for (const c of CONCEPTS) {
+for (const c of (root ? CONCEPTS : [])) {
   const div = document.createElement('div');
   div.className = 'concept' + (c.recommended ? ' recommended' : '');
   div.innerHTML = `<h2>${c.title}${c.recommended ? '<span class="badge">ĐỀ XUẤT</span>' : ''}</h2>
