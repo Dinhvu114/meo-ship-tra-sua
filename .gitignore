@@ -39,3 +39,6 @@ Thumbs.db
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties
+
+# Claude Code local worktrees and settings
+.claude/
