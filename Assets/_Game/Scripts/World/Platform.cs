@@ -77,12 +77,31 @@ namespace MeoShip.World
             Type = type;
             broken = false;
             box.enabled = true;
-            box.size = new Vector2(1f, box.size.y);
-
-            Vector3 s = transform.localScale;
-            transform.localScale = new Vector3(Mathf.Max(0.1f, width), s.y, s.z);
-
+            width = Mathf.Max(0.1f, width);
             moveDir = UnityEngine.Random.value < 0.5f ? -1f : 1f;
+
+            // Final art: the sprite is tiled to the width (end caps stay sharp) and the collider is resized,
+            // so the transform keeps scale 1. Normal platforms change look with height (see GameArt zones).
+            Sprite art = type == PlatformType.Moving ? GameArt.Get("plat_moving")
+                       : type == PlatformType.Breakable ? GameArt.Get("plat_box")
+                       : GameArt.NormalPlatformAt(transform.position.y);
+            if (sr != null && art != null)
+            {
+                Vector3 one = transform.localScale;
+                transform.localScale = new Vector3(1f, one.y, one.z);
+                box.size = new Vector2(width, box.size.y);
+                sr.sprite = art;
+                sr.drawMode = SpriteDrawMode.Tiled;
+                sr.tileMode = SpriteTileMode.Continuous;
+                sr.size = new Vector2(width, art.bounds.size.y);
+                sr.color = Color.white;
+                return;
+            }
+
+            // Placeholder: 1-unit sprite stretched with localScale.x and tinted per type.
+            box.size = new Vector2(1f, box.size.y);
+            Vector3 s = transform.localScale;
+            transform.localScale = new Vector3(width, s.y, s.z);
 
             if (sr != null)
             {

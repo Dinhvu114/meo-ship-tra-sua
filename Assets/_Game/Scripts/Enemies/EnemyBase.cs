@@ -54,7 +54,14 @@ namespace MeoShip.Enemies
 
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
             originalScale = transform.localScale;
+
+            // Final art (style A) when it exists; the placeholder from the prefab otherwise.
+            Sprite art = MeoShip.World.GameArt.Get(ArtName);
+            if (spriteRenderer != null && art != null) spriteRenderer.sprite = art;
         }
+
+        /// <summary>Name of the sprite in Resources/GameArt (faces right; flipX turns it left).</summary>
+        protected virtual string ArtName => null;
 
         /// <summary>Called every time the pool re-activates this enemy.</summary>
         protected virtual void OnEnable()

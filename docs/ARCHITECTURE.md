@@ -150,3 +150,25 @@ On narrow phones the card row is scaled down to fit.
 
 Smoke test: run the Mac build with `-autoplay -autoplaySeconds 90 -shots <dir>`: the bot climbs, screenshots the picker
 each time it opens and clicks the first card, then logs the live effects (`resumed=True` means the run went on).
+
+## Week 2: game art (style A) and height zones
+All in-game art is drawn as SVG in code in `ArtSource/game-art.html` (open it in a browser to see every sprite).
+`ArtSource/export.sh` renders it with headless Chrome into `Assets/_Game/Resources/GameArt/*.png`.
+`MeoShip.World.GameArt` loads those PNGs at runtime and builds the sprites (pixels per unit, pivot, tiling borders),
+so the prefabs and the scene do not change and a missing file falls back to the old placeholder.
+
+| Sprite | Used by |
+|---|---|
+| `cat_idle`, `cat_jump`, `cat_hurt`, `cat_jet` | `PlayerSkin` (added by `PlayerController`): jetpack while flying, hurt for 0.8 s after losing a heart, arms up while rising |
+| `dog`, `bird` | `EnemyBase.ArtName` (`PatrolEnemy`, `ChaserEnemy`) |
+| `boba` | `Collectible` |
+| `plat_street`, `plat_roof`, `plat_cloud`, `plat_metal` | normal platforms, picked by height |
+| `plat_moving`, `plat_box` | moving and breakable platforms |
+| `bg_street`, `bg_roof`, `bg_sky`, `bg_space` | `ZoneBackground` |
+
+Platforms use `SpriteDrawMode.Tiled`: the 16 px end caps stay sharp and the middle repeats, and `Platform.Setup`
+sets the collider width instead of stretching the transform.
+
+Height zones (`GameArt.ZoneStarts`): street 0, rooftops at sunset 100, above the clouds 250, space 500.
+`ZoneBackground` attaches itself to the main camera on every scene load and fades into the next zone
+over the last 20 units before it.
