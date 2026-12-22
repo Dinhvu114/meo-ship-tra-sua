@@ -61,9 +61,9 @@ namespace MeoShip.UI
             public Text Name, Desc;
         }
 
-        private static readonly Vector2 CardSize = new Vector2(336f, 600f);
+        private static readonly Vector2 CardSize = new Vector2(336f, 650f);
         private const float CardSpacing = 366f;
-        private const float CardY = -30f;
+        private const float CardY = -55f;
         private const float BadgeSize = 248f;
         private const int MaxDots = 3;
         private const float DotSize = 27f;
@@ -297,7 +297,7 @@ namespace MeoShip.UI
 
             Image card = UIFactory.CreatePill(overlay.transform, "Card", Cream, Vector2.zero, 80f, 18f);
             RectTransform cardRoot = (RectTransform)card.transform.parent;
-            UIFactory.Place(cardRoot, center, new Vector2(0f, -80f), new Vector2(860f, 1060f));
+            UIFactory.Place(cardRoot, center, new Vector2(0f, -115f), new Vector2(860f, 1130f));
             Transform c = cardRoot;
 
             Image cat = UIFactory.CreateImage(overlay.transform, "Cat", Color.white, Vector2.zero);
@@ -307,16 +307,16 @@ namespace MeoShip.UI
             UIFactory.Place(cat.rectTransform, center, new Vector2(0f, 560f), new Vector2(420f, 420f));
 
             Text title = UIFactory.CreateText(c, "Title", "Game Over", 104, Brown);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 330f), new Vector2(800f, 140f));
+            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 365f), new Vector2(800f, 140f));
 
             goScoreText = UIFactory.CreateText(c, "Score", "0", 170, Pink);
-            UIFactory.Place(goScoreText.rectTransform, center, new Vector2(0f, 170f), new Vector2(800f, 200f));
+            UIFactory.Place(goScoreText.rectTransform, center, new Vector2(0f, 205f), new Vector2(800f, 200f));
             goScoreText.gameObject.AddComponent<Shadow>().effectColor = new Color(0.29f, 0.18f, 0.13f, 0.25f);
 
             // "New best!" ribbon, slightly tilted
             Image ribbon = UIFactory.CreatePill(c, "NewBest", Pink, Vector2.zero, 48f, 8f);
             RectTransform ribbonRoot = (RectTransform)ribbon.transform.parent;
-            UIFactory.Place(ribbonRoot, center, new Vector2(0f, 40f), new Vector2(360f, 96f));
+            UIFactory.Place(ribbonRoot, center, new Vector2(0f, 75f), new Vector2(360f, 96f));
             ribbonRoot.localRotation = Quaternion.Euler(0f, 0f, 4f);
             Text ribbonText = UIFactory.CreateText(ribbonRoot, "Label", "New best!", 52, Color.white);
             UIFactory.Place(ribbonText.rectTransform, center, new Vector2(0f, 2f), new Vector2(360f, 96f));
@@ -325,17 +325,17 @@ namespace MeoShip.UI
             // Best score row: "Best" on the left, the value on the right
             Image row = UIFactory.CreatePill(c, "BestRow", Color.white, Vector2.zero, 50f, 0f);
             RectTransform rowRoot = (RectTransform)row.transform.parent;
-            UIFactory.Place(rowRoot, center, new Vector2(0f, -95f), new Vector2(700f, 110f));
+            UIFactory.Place(rowRoot, center, new Vector2(0f, -60f), new Vector2(700f, 110f));
             Text bestLabel = UIFactory.CreateText(rowRoot, "Label", "Best", 52, BrownLight, TextAnchor.MiddleLeft);
             UIFactory.Place(bestLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(50f, 2f), new Vector2(300f, 100f));
             goBestText = UIFactory.CreateText(rowRoot, "Value", "0", 56, Brown, TextAnchor.MiddleRight);
             UIFactory.Place(goBestText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-50f, 2f), new Vector2(300f, 100f));
 
             Button retry = UIFactory.CreatePillButton(c, "RetryButton", "Retry", new Vector2(640f, 170f), Pink, 80, OnRetryClicked, GameArt.Get("ui_retry"));
-            UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -275f), new Vector2(640f, 170f));
+            UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -240f), new Vector2(640f, 170f));
 
             Button menu = UIFactory.CreatePillButton(c, "MenuButton", "Menu", new Vector2(460f, 130f), Teal, 60, OnMenuClicked);
-            UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -445f), new Vector2(460f, 130f));
+            UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -410f), new Vector2(460f, 130f));
         }
 
         /// <summary>
@@ -409,7 +409,7 @@ namespace MeoShip.UI
                 }
 
                 view.Desc = UIFactory.CreateText(c, "Desc", "", 34, BrownLight, TextAnchor.UpperCenter);
-                UIFactory.Place(view.Desc.rectTransform, top, new Vector2(0f, -470f), new Vector2(CardSize.x - 40f, 150f));
+                UIFactory.Place(view.Desc.rectTransform, top, new Vector2(0f, -470f), new Vector2(CardSize.x - 40f, 165f));
                 view.Desc.lineSpacing = 0.95f;
 
                 view.NewTag = UIFactory.CreateImage(c, "NewTag", Pink, Vector2.zero);
@@ -531,9 +531,11 @@ namespace MeoShip.UI
             if (menuCat != null && menuPanel.activeSelf)
                 menuCat.anchoredPosition = new Vector2(0f, 120f + Mathf.Sin(Time.unscaledTime * 3.5f) * 18f);
 
+            FitHearts();
+
             if (pickerOpen || GameManager.Instance == null || GameManager.Instance.State != GameState.Playing) return;
             if (player == null) player = FindAnyObjectByType<MeoShip.Player.PlayerController>();
-            if (player == null || player.HighestY < nextPickHeight) return;
+            if (player == null || player.IsDead || player.HighestY < nextPickHeight) return; // no cards for a dead cat
 
             nextPickHeight += Upgrades.PickEveryHeight;
             if (!ShowUpgradeChoices()) return; // every card maxed: nothing to offer
@@ -666,13 +668,18 @@ namespace MeoShip.UI
             }
             float width = HeartsWidth(Mathf.Clamp(maxHp, 1, hearts.Length));
             hpRoot.sizeDelta = new Vector2(width, HudPillHeight);
+            FitHearts();
+        }
 
+        /// <summary>Checked every frame: right after a Retry the canvas does not know its real size yet.</summary>
+        private void FitHearts()
+        {
             // With 4–5 hearts on a narrow phone the pill would run into the score pill (300 wide, centered):
             // shrink it to fit the space left of the score.
             float half = ((RectTransform)hpRoot.parent).rect.width * 0.5f;
             float room = half - 150f - 20f - HpBoxPosition.x;
-            float scale = room > 0f ? Mathf.Min(1f, room / width) : 1f;
-            hpRoot.localScale = new Vector3(scale, scale, 1f);
+            float scale = room > 0f ? Mathf.Min(1f, room / hpRoot.sizeDelta.x) : 1f;
+            if (!Mathf.Approximately(hpRoot.localScale.x, scale)) hpRoot.localScale = new Vector3(scale, scale, 1f);
         }
 
         private int GetBestScore()

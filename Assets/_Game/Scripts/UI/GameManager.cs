@@ -12,6 +12,8 @@ namespace MeoShip.UI
     /// </summary>
     public class GameManager : MonoBehaviour
     {
+        private const int TargetFps = 60;
+
         /// <summary>The single GameManager of the loaded scene.</summary>
         public static GameManager Instance { get; private set; }
 
@@ -47,6 +49,9 @@ namespace MeoShip.UI
             // Every scene load is a new run: no upgrade cards yet, and never start paused.
             Upgrades.ResetAll();
             Time.timeScale = 1f;
+
+            // Phones run at 30 FPS unless asked for more (on desktop VSync decides instead).
+            Application.targetFrameRate = TargetFps;
         }
 
         private void OnEnable()

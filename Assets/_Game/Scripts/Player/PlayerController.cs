@@ -37,6 +37,9 @@ namespace MeoShip.Player
         /// <summary>True while the Jetpack card is flying the cat up (start of a run).</summary>
         public bool IsFlying => jetpackTimer > 0f;
 
+        /// <summary>True from the moment the cat dies (the Game Over screen follows a little later).</summary>
+        public bool IsDead => health != null && health.IsDead;
+
         private SpriteRenderer sprite;
         private Collider2D bodyCollider; // its half width keeps the whole cat on screen
         private PlayerHealth health;

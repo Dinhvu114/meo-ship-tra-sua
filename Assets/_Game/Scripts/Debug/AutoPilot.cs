@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -44,6 +46,9 @@ namespace MeoShip.DebugTools
         static string preferCard;
         static int recordFrame, recordFrames;
 
+        // Performance: real time of every frame while Playing (kept across Retry), summarized in the last log line.
+        static readonly List<float> frameTimes = new List<float>(100000);
+
         void Awake()
         {
             var args = Environment.GetCommandLineArgs();
@@ -71,12 +76,59 @@ namespace MeoShip.DebugTools
             Application.logMessageReceived += OnLog;
             GameEvents.PlayerDied += OnDied;
             Invoke(nameof(StartGame), 3f);
+            if (runIndex == 1 && Array.IndexOf(args, "-touchTest") >= 0) StartCoroutine(TouchTest());
         }
 
         // Logged in Start, after GameManager.Awake has cleared the cards for the new run.
         void Start()
         {
             if (active) Debug.Log($"[AutoPilot] run {runIndex} starts, cards:{CardLevels()}");
+            if (active) LogMemory();
+        }
+
+        /// <summary>Logged at every run start: these counts must stay flat across Retry, or something leaks.</summary>
+        static void LogMemory()
+        {
+            Debug.Log($"[AutoPilot] MEMORY run={runIndex} textures={Resources.FindObjectsOfTypeAll<Texture2D>().Length} " +
+                      $"materials={Resources.FindObjectsOfTypeAll<Material>().Length} " +
+                      $"allocated={UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f:F1}MB " +
+                      $"managed={GC.GetTotalMemory(false) / 1048576f:F1}MB");
+        }
+
+        static void LogPerformance()
+        {
+            if (frameTimes.Count == 0) return;
+            frameTimes.Sort();
+            float total = 0f; int slow = 0;
+            foreach (float t in frameTimes) { total += t; if (t > 1f / 30f) slow++; }
+            float At(float q) => frameTimes[Mathf.Min(frameTimes.Count - 1, (int)(frameTimes.Count * q))] * 1000f;
+            Debug.Log($"[AutoPilot] PERF device={SystemInfo.deviceModel} target={Application.targetFrameRate} frames={frameTimes.Count} " +
+                      $"avgFps={frameTimes.Count / total:F1} p50={At(0.5f):F1}ms p95={At(0.95f):F1}ms p99={At(0.99f):F1}ms " +
+                      $"max={At(1f):F1}ms slowerThan30fps={slow}");
+        }
+
+        /// <summary>
+        /// "-touchTest": two thumbs on a fake touch screen. Hold left, press right too, then lift the left one:
+        /// the cat must follow the newest finger that is still down.
+        /// </summary>
+        IEnumerator TouchTest()
+        {
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            Vector2 left = new Vector2(Screen.width * 0.25f, 100f), right = new Vector2(Screen.width * 0.75f, 100f);
+            void Send(int id, UnityEngine.InputSystem.TouchPhase phase, Vector2 at) =>
+                InputSystem.QueueStateEvent(screen, new TouchState { touchId = id, phase = phase, position = at });
+
+            Send(1, UnityEngine.InputSystem.TouchPhase.Began, left); yield return null; yield return null;
+            float one = PlayerInputReader.ReadHorizontal();
+            Send(2, UnityEngine.InputSystem.TouchPhase.Began, right); yield return null; yield return null;
+            float both = PlayerInputReader.ReadHorizontal();
+            Send(1, UnityEngine.InputSystem.TouchPhase.Ended, left); yield return null; yield return null;
+            float afterLift = PlayerInputReader.ReadHorizontal();
+            Send(2, UnityEngine.InputSystem.TouchPhase.Ended, right); yield return null; yield return null;
+            float none = PlayerInputReader.ReadHorizontal();
+            bool pass = one == -1f && both == 1f && afterLift == 1f && none == 0f;
+            Debug.Log($"[AutoPilot] TOUCH {(pass ? "PASS" : "FAIL")} left={one} left+right={both} leftLifted={afterLift} none={none} (want -1 1 1 0)");
+            InputSystem.RemoveDevice(screen);
         }
 
         void OnDestroy()
@@ -166,6 +218,9 @@ namespace MeoShip.DebugTools
             if (player == null) player = FindAnyObjectByType<PlayerController>();
             if (player != null) bestHeight = Mathf.Max(bestHeight, player.HighestY);
 
+            if (MeoShip.UI.GameManager.Instance?.State == GameState.Playing && frameTimes.Count < frameTimes.Capacity)
+                frameTimes.Add(Time.unscaledDeltaTime);
+
             HandlePicker();
             if (!noSteer) Steer();
             ForceDeathIfDue();
@@ -180,6 +235,7 @@ namespace MeoShip.DebugTools
             if (Time.realtimeSinceStartup >= quitAt)
             {
                 Debug.Log($"[AutoPilot] SUMMARY bestHeight={bestHeight:F1} deaths={deaths} errors={errors} flying={(player != null && player.IsFlying)}");
+                LogPerformance();
                 Application.Quit();
             }
         }
