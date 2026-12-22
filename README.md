@@ -4,7 +4,10 @@ A 2D endless vertical jumper for iOS, made with Unity 6. A cat bounces up the ro
 
 Final project for the Game Programming course (SOFT4004), CMC University.
 
-![Menu](docs/screenshots/1_menu.png) ![Gameplay](docs/screenshots/3_enemies.png)
+<img src="docs/screenshots/1_menu.png" width="260" alt="Menu">
+<img src="docs/screenshots/2_gameplay.png" width="260" alt="Gameplay">
+<img src="docs/screenshots/3_cards.png" width="260" alt="Upgrade cards">
+<img src="docs/screenshots/4_gameover.png" width="260" alt="Game Over">
 
 - **Engine:** Unity `6000.6.11f1` (Unity 6), C#, Input System, uGUI
 - **Platform:** iOS (iPhone), portrait
