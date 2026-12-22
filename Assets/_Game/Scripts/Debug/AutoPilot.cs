@@ -49,6 +49,9 @@ namespace MeoShip.DebugTools
         // Performance: real time of every frame while Playing (kept across Retry), summarized in the last log line.
         static readonly List<float> frameTimes = new List<float>(100000);
 
+        // The bot types on its own fake keyboard: an iPhone has no keyboard device (Keyboard.current is null there).
+        Keyboard keys;
+
         // Real width of the platforms seen (start platform left out), checked against the spawner's settings.
         static float narrowest = float.MaxValue, widest;
 
@@ -58,6 +61,7 @@ namespace MeoShip.DebugTools
             active = Array.IndexOf(args, "-autoplay") >= 0;
             noSteer = Array.IndexOf(args, "-nosteer") >= 0;
             if (!active) { enabled = false; return; }
+            if (!noSteer) keys = InputSystem.AddDevice<Keyboard>("AutoPilotKeyboard");
             float seconds = 30f;
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -160,6 +164,7 @@ namespace MeoShip.DebugTools
         {
             Application.logMessageReceived -= OnLog;
             GameEvents.PlayerDied -= OnDied;
+            if (keys != null) InputSystem.RemoveDevice(keys); // the scene reloads on Retry and the bot adds a new one
         }
 
         void OnLog(string msg, string stack, LogType type)
@@ -288,8 +293,7 @@ namespace MeoShip.DebugTools
         /// </summary>
         void Steer()
         {
-            var kb = Keyboard.current;
-            if (kb == null || player == null || player.Body == null) return;
+            if (keys == null || player == null || player.Body == null) return;
 
             float y = player.transform.position.y;
             float vy = Mathf.Max(0f, player.Body.linearVelocity.y);
@@ -310,7 +314,7 @@ namespace MeoShip.DebugTools
                 if (dx > 0.3f) key = Key.D; else if (dx < -0.3f) key = Key.A;
             }
             var state = key == Key.None ? new KeyboardState() : new KeyboardState(key);
-            InputSystem.QueueStateEvent(kb, state);
+            InputSystem.QueueStateEvent(keys, state);
         }
     }
 }
