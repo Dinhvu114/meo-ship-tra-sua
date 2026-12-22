@@ -34,10 +34,10 @@ Bước này chưa ai thử trên iPhone thật. Nếu mèo không tự chạy h
 
 | Số đo | Dòng log | Mac, bản release (2 lần) | iPhone lần 1 | iPhone lần 2 | iPhone lần 3 |
 |---|---|---|---|---|---|
-| FPS trung bình | `PERF avgFps` | 59,8 và 59,6 | | | |
-| Số khung chậm hơn 30 FPS | `PERF slowerThan30fps` | 2 / 3.391 và 4 / 3.264 | | | |
-| Khung lâu nhất | `PERF max` | 177 và 244 ms | | | |
-| Bộ nhớ đầu lượt 1 → đầu lượt 2 | `MEMORY allocated` | 142 → 165 MB, cả hai lần | | | |
+| FPS trung bình | `PERF avgFps` | 59,8 và 59,7 | | | |
+| Số khung chậm hơn 30 FPS | `PERF slowerThan30fps` | 2 / 3.391 và 2 / 3.373 | | | |
+| Khung lâu nhất | `PERF max` | 177 và 243 ms | | | |
+| Bộ nhớ đầu lượt 1 → các lượt sau | `MEMORY allocated` | 143 → 165 MB, tới lượt 4 vẫn 165 | | | |
 | Lỗi | `SUMMARY errors` | 0 và 0 | | | |
 | Bề rộng bệ | `PLATFORMS` | PASS | | | |
 | Hai ngón tay | `TOUCH` | PASS | | | |

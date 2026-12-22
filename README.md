@@ -46,6 +46,17 @@ cd meo-ship-tra-sua
 | **Build macOS (test)** | Builds a desktop test version to `Builds/Mac/` |
 | **Build iOS (Xcode project)** | Exports an Xcode project to `Builds/iOS/` |
 
+### Test bot (Mac)
+
+The bot plays by itself and writes the results to a log: errors, FPS, memory, platform widths and a two-thumb steering test. Build the Mac version first (**MeoShip → Build macOS (test)**), then run from the repo folder:
+
+```bash
+Builds/Mac/MeoShip.app/Contents/MacOS/Catship -autoplay -autoplaySeconds 60 -touchTest -logFile "$PWD/Builds/bot.log"
+grep AutoPilot Builds/bot.log
+```
+
+To run it on an iPhone, see [Playtest #2](docs/PLAYTEST2.md).
+
 ### Run on your iPhone
 
 1. In Xcode: **Settings → Accounts → +** and sign in with your Apple ID (free is fine).

@@ -181,7 +181,7 @@ Ba sự kiện: `game_start`, `game_over` (điểm, độ cao, số ly, số gi�
 ### 3.7 Kiểm thử và hiệu năng
 
 **40. Nhóm kiểm thử thế nào ngoài chơi tay?**
-Bot `AutoPilot` tự chơi, tự chọn thẻ, tự chơi lại, rồi ghi ra số lỗi, FPS, bộ nhớ, bề rộng bệ và kết quả thử hai ngón tay. Chạy bằng tham số `-autoplay`, xem mục Test trong README.
+Bot `AutoPilot` tự chơi, tự chọn thẻ, tự chơi lại, rồi ghi ra số lỗi, FPS, bộ nhớ, bề rộng bệ và kết quả thử hai ngón tay. Chạy bằng tham số `-autoplay`, xem mục "Test bot" trong [README](../README.md#test-bot-mac).
 
 **41. Game chạy bao nhiêu FPS?**
 Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên 3.391 khung chậm hơn 30 FPS, bộ nhớ 142 → 165 MB. Trên iPhone 13: [điền sau khi đo, xem [PLAYTEST2.md](PLAYTEST2.md)].
@@ -201,7 +201,7 @@ Không. Thẻ tăng *vận tốc* 10%. Độ cao tỉ lệ với bình phương 
 Tiện vì nơi nào cũng gọi được `GameManager.Instance`, nhưng làm các lớp phụ thuộc vào nó và khó thử riêng. Nhóm chỉ dùng một singleton này trong scene, các phần còn lại nói chuyện qua `GameEvents`.
 
 **Chơi lại nhiều lần có bị rò bộ nhớ không?**
-Bot ghi số texture và material ở đầu mỗi lượt (dòng `MEMORY`). Hai số này không tăng dần qua các lần Retry.
+Bot ghi bộ nhớ, số texture và số material ở đầu mỗi lượt (dòng `MEMORY`). Các số tăng ở lượt đầu vì game nạp thêm hình, rồi đứng yên. Lần đo 4 lượt trên Mac: 143, 165, 165, 165 MB; texture 50, 53, 55, 55; material 13, 30, 30, 30.
 
 **Vì sao không dùng `Animator`?**
 Mèo chỉ có bốn hình tĩnh: đứng, nhảy, bay, trúng đòn. `PlayerSkin.LateUpdate` chọn hình bằng vài câu `if`, đơn giản hơn một sơ đồ animation. Cảm giác chuyển động đến từ co giãn khi nảy (`UpdateSquash`).
