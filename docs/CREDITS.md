@@ -17,3 +17,9 @@ Sound effects were trimmed, converted to mono WAV and loudness-normalized with `
 | `gameover.wav` | Game Over jingle | `Audio/Pizzicato jingles/jingles_PIZZI01.ogg` | [Music Jingles](https://kenney.nl/assets/music-jingles) | Kenney (kenney.nl) | CC0 |
 | `click.wav` | Upgrade card picked | `Audio/select_001.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney (kenney.nl) | CC0 |
 | `bgm.ogg` | Background music (loop) | `flowerbed_fields.ogg` | [Flowerbed Fields [Loop]](https://opengameart.org/content/flowerbed-fields-loop) (OpenGameArt) | Zane Little Music | CC0 |
+
+## Font
+
+| File | Used for | Source | Author | License |
+|---|---|---|---|---|
+| `Baloo2-ExtraBold.ttf` | All text in the game | [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (Google Fonts) | Ek Type | SIL Open Font License 1.1 ([copy](../Assets/_Game/Resources/Fonts/Baloo2-OFL.txt)) |

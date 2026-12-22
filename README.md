@@ -8,8 +8,8 @@ Final project for the Game Programming course (SOFT4004), CMC University.
 
 - **Engine:** Unity `6000.6.11f1` (Unity 6), C#, Input System, uGUI
 - **Platform:** iOS (iPhone), portrait
-- **Docs:** [Game scope](docs/SCOPE.md) · [Architecture contract](docs/ARCHITECTURE.md) · [Task board](docs/TASKS.md) · [Playtest plan](docs/PLAYTEST.md) · [App Store draft (ASO)](docs/ASO.md) · [Marketing plan](docs/MARKETING.md) · [Icon concepts](docs/aso/icon-concepts.html)
-- **Credits:** [Audio credits (all CC0)](docs/CREDITS.md)
+- **Docs:** [Game scope](docs/SCOPE.md) · [Architecture contract](docs/ARCHITECTURE.md) · [Task board](docs/TASKS.md) · [Playtest plan](docs/PLAYTEST.md) · [Playtest #2](docs/PLAYTEST2.md) · [Oral exam questions](docs/QA.md) · [App Store draft (ASO)](docs/ASO.md) · [Marketing plan](docs/MARKETING.md) · [Icon concepts](docs/aso/icon-concepts.html)
+- **Credits:** [Audio (all CC0) and font](docs/CREDITS.md)
 
 ---
 
@@ -45,6 +45,17 @@ cd meo-ship-tra-sua
 | **Build Main Scene** | Regenerates the placeholder sprites, prefabs and `Main.unity` from code |
 | **Build macOS (test)** | Builds a desktop test version to `Builds/Mac/` |
 | **Build iOS (Xcode project)** | Exports an Xcode project to `Builds/iOS/` |
+
+### Test bot (Mac)
+
+The bot plays by itself and writes the results to a log: errors, FPS, memory, platform widths and a two-thumb steering test. Build the Mac version first (**MeoShip → Build macOS (test)**), then run from the repo folder:
+
+```bash
+Builds/Mac/MeoShip.app/Contents/MacOS/Catship -autoplay -autoplaySeconds 60 -touchTest -logFile "$PWD/Builds/bot.log"
+grep AutoPilot Builds/bot.log
+```
+
+To run it on an iPhone, see [Playtest #2](docs/PLAYTEST2.md).
 
 ### Run on your iPhone
 
