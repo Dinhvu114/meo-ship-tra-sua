@@ -49,6 +49,9 @@ namespace MeoShip.DebugTools
         // Performance: real time of every frame while Playing (kept across Retry), summarized in the last log line.
         static readonly List<float> frameTimes = new List<float>(100000);
 
+        // Real width of the platforms seen (start platform left out), checked against the spawner's settings.
+        static float narrowest = float.MaxValue, widest;
+
         void Awake()
         {
             var args = Environment.GetCommandLineArgs();
@@ -105,6 +108,28 @@ namespace MeoShip.DebugTools
             Debug.Log($"[AutoPilot] PERF device={SystemInfo.deviceModel} target={Application.targetFrameRate} frames={frameTimes.Count} " +
                       $"avgFps={frameTimes.Count / total:F1} p50={At(0.5f):F1}ms p95={At(0.95f):F1}ms p99={At(0.99f):F1}ms " +
                       $"max={At(1f):F1}ms slowerThan30fps={slow}");
+        }
+
+        /// <summary>Measures every platform on screen a few times per second.</summary>
+        void MeasurePlatforms()
+        {
+            if (Time.frameCount % 20 != 0) return;
+            foreach (var p in FindObjectsByType<Platform>())
+            {
+                float width = p.GetComponent<BoxCollider2D>().bounds.size.x;
+                if (!p.isActiveAndEnabled || width <= 0f || width >= ScreenBounds.HalfWidth * 1.99f) continue; // start platform
+                narrowest = Mathf.Min(narrowest, width);
+                widest = Mathf.Max(widest, width);
+            }
+        }
+
+        static void LogPlatforms()
+        {
+            var spawner = FindAnyObjectByType<PlatformSpawner>();
+            if (spawner == null || widest <= 0f) return;
+            float min = spawner.minWidth * spawner.widthScaleAtMaxHeight, max = spawner.maxWidth;
+            bool pass = narrowest >= min - 0.01f && widest <= max + 0.01f;
+            Debug.Log($"[AutoPilot] PLATFORMS {(pass ? "PASS" : "FAIL")} width {narrowest:F2}..{widest:F2} (want {min:F2}..{max:F2})");
         }
 
         /// <summary>
@@ -221,6 +246,7 @@ namespace MeoShip.DebugTools
             if (MeoShip.UI.GameManager.Instance?.State == GameState.Playing && frameTimes.Count < frameTimes.Capacity)
                 frameTimes.Add(Time.unscaledDeltaTime);
 
+            MeasurePlatforms();
             HandlePicker();
             if (!noSteer) Steer();
             ForceDeathIfDue();
@@ -236,6 +262,7 @@ namespace MeoShip.DebugTools
             {
                 Debug.Log($"[AutoPilot] SUMMARY bestHeight={bestHeight:F1} deaths={deaths} errors={errors} flying={(player != null && player.IsFlying)}");
                 LogPerformance();
+                LogPlatforms();
                 Application.Quit();
             }
         }
