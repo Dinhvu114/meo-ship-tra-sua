@@ -44,12 +44,14 @@ namespace MeoShip.EditorTools
         static void Build(BuildTarget target, string path)
         {
             ApplyIcon();
+            // "-release" on the command line: no "Development Build" label and full-speed code (use it for the demo).
+            bool release = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-release") >= 0;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = Scenes,
                 locationPathName = path,
                 target = target,
-                options = BuildOptions.Development,
+                options = release ? BuildOptions.None : BuildOptions.Development,
             });
             var s = report.summary;
             Debug.Log($"[BuildTools] {target}: {s.result}, errors={s.totalErrors}, size={s.totalSize / (1024 * 1024)} MB, path={path}");
