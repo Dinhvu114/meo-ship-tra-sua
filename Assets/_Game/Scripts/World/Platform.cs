@@ -50,6 +50,9 @@ namespace MeoShip.World
         /// <summary>How far above the platform top the player's feet may be (or slightly below) to still count as "on top".</summary>
         const float TopTolerance = 0.15f;
 
+        /// <summary>The platform art is drawn (and collides) twice as tall as the PNG: the approved look.</summary>
+        const float ArtHeightScale = 2f;
+
         BoxCollider2D box;
         PlatformEffector2D effector;
         SpriteRenderer sr;
@@ -70,7 +73,7 @@ namespace MeoShip.World
 
         /// <summary>
         /// Called by the spawner after taking the platform from the pool (position already set).
-        /// Resets state, sets the type and the width (via localScale.x, collider size.x stays 1).
+        /// Resets state, sets the type and the width (sprite and collider size; localScale.x only for the placeholder).
         /// </summary>
         public void Setup(PlatformType type, float width)
         {
@@ -81,20 +84,22 @@ namespace MeoShip.World
             moveDir = UnityEngine.Random.value < 0.5f ? -1f : 1f;
 
             // Final art: the sprite is tiled to the width (end caps stay sharp) and the collider is resized,
-            // so the transform keeps scale 1. Normal platforms change look with height (see GameArt zones).
+            // so the transform keeps x scale 1. Normal platforms change look with height (see GameArt zones).
             Sprite art = type == PlatformType.Moving ? GameArt.Get("plat_moving")
                        : type == PlatformType.Breakable ? GameArt.Get("plat_box")
                        : GameArt.NormalPlatformAt(transform.position.y);
             if (sr != null && art != null)
             {
-                Vector3 one = transform.localScale;
-                transform.localScale = new Vector3(1f, one.y, one.z);
                 box.size = new Vector2(width, box.size.y);
                 sr.sprite = art;
                 sr.drawMode = SpriteDrawMode.Tiled;
                 sr.tileMode = SpriteTileMode.Continuous;
                 sr.size = new Vector2(width, art.bounds.size.y);
                 sr.color = Color.white;
+
+                // Must stay after drawMode: leaving Simple mode makes Unity rescale the transform to fit the new sprite,
+                // which left every newly created platform (and its collider) twice as wide as a recycled one.
+                transform.localScale = new Vector3(1f, ArtHeightScale, 1f);
                 return;
             }
 
