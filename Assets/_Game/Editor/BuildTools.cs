@@ -47,6 +47,23 @@ namespace MeoShip.EditorTools
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.WriteToFile(file);
         }
+
+        /// <summary>
+        /// Unity links the Firebase packages to UnityFramework, so Xcode builds their privacy manifests
+        /// (Firebase_FirebaseCore.bundle and others) but leaves them out of the app. App Store Connect refuses
+        /// an app that has Firebase without them: this build phase copies them in.
+        /// </summary>
+        [UnityEditor.Callbacks.PostProcessBuild(1000)] // after the iOS Resolver has added the packages
+        public static void CopyPrivacyManifests(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            string file = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
+            var project = new UnityEditor.iOS.Xcode.PBXProject();
+            project.ReadFromFile(file);
+            project.AddShellScriptBuildPhase(project.GetUnityMainTargetGuid(), "Copy privacy manifests", "/bin/sh",
+                "cp -RL \"$BUILT_PRODUCTS_DIR\"/*_*.bundle \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"");
+            project.WriteToFile(file);
+        }
 #endif
 
         const string IconPath = "Assets/_Game/Icon/AppIcon.png";

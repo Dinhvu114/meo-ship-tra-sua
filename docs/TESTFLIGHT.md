@@ -1,43 +1,58 @@
-# TestFlight cho Catship
+# Gói TestFlight của Catship
 
-Thầy cho điểm cộng nếu game có trên TestFlight. File này ghi: cần gì, các bước, và phần nào đã làm sẵn.
+Thầy cho điểm cộng nếu nhóm chuẩn bị gói TestFlight. Theo ý thầy, nhóm **chỉ chuẩn bị gói**: không trả phí tài khoản Apple Developer và không tải lên.
 
-## Cần gì
+## Gói gồm gì
 
-| Điều kiện | Tình trạng |
+Nằm trong `Builds/TestFlight/` (thư mục này không đưa lên GitHub):
+
+| File | Dùng để làm gì |
 |---|---|
-| Tài khoản **Apple Developer Program**, 99 USD một năm. Apple ID miễn phí không dùng được TestFlight | **Chưa có**, nhóm đang ký bằng Personal Team miễn phí |
-| Apple ID bật xác thực hai lớp, chủ tài khoản đủ tuổi trưởng thành, trả bằng **thẻ của chính mình** | Người đứng tên tự làm |
-| Icon 1024 × 1024, tên app, bundle ID `com.cmcgameteam.meoshiptrasua` | Xong |
-| Khai báo mã hóa (`ITSAppUsesNonExemptEncryption = NO`, vì game chỉ dùng HTTPS của Firebase) | Xong, tự ghi vào bản build iOS |
-| Mỗi lần tải lên có số build khác nhau | Xong, truyền vào lệnh `tools/testflight.sh` |
+| `Catship.xcarchive` | Bản đóng gói của Xcode, kèm file dSYM để đọc báo cáo crash. Khi có tài khoản trả phí, đây là file được tải lên TestFlight |
+| `Catship-1.ipa` | App đã ký, cài được lên iPhone đã đăng ký với nhóm |
 
-Apple không có giá riêng cho sinh viên. Miễn phí chỉ dành cho tổ chức phi lợi nhuận, trường được công nhận và cơ quan nhà nước, và chính trường phải đăng ký.
+File `.ipa` có tên tài khoản ký và mã máy iPhone của nhóm. Chỉ gửi riêng cho thầy, không đăng công khai.
 
-## Chọn cách nào
+## Tạo gói
 
-1. **Hỏi thầy hoặc khoa trước**: nếu trường đã có tài khoản Apple Developer, nhờ thêm Apple ID của một bạn trong nhóm vào team đó. Không mất tiền.
-2. **Một bạn đứng tên đăng ký cá nhân**, cả nhóm chia 99 USD. Tên thật của bạn đó hiện là người bán trên App Store.
-3. **Không làm TestFlight**: cài thẳng từ Xcode như hiện nay (mỗi 7 ngày cài lại). Trong báo cáo ghi ở mục hạn chế.
+Cần: máy Mac có Xcode đã đăng nhập Apple ID (miễn phí cũng được), và file `Assets/GoogleService-Info.plist` (xem README). Đóng Unity rồi chạy:
 
-## Các bước khi đã có tài khoản
+```bash
+tools/testflight.sh TEAM_ID 1
+```
 
-1. Vào [developer.apple.com/programs/enroll](https://developer.apple.com/programs/enroll/) để đăng ký và trả phí. Đợi email xác nhận.
-2. Trong Xcode: **Settings → Accounts**, đăng nhập Apple ID đó. Chép **Team ID** ở [developer.apple.com/account](https://developer.apple.com/account) (mục Membership details). Không đưa Team ID lên GitHub.
-3. Vào [App Store Connect](https://appstoreconnect.apple.com) → **Apps → + → New App**: nền tảng iOS, tên `Catship`, ngôn ngữ chính Tiếng Việt, chọn bundle ID ở trên, SKU tùy ý (ví dụ `catship-01`).
-   - Nếu báo bundle ID đã có người dùng: App ID tạo bằng tài khoản miễn phí hết hạn sau 7 ngày. Đợi hết hạn, hoặc đổi bundle ID trong Player Settings (khi đó phải tạo lại app iOS trong Firebase).
-4. Ở thư mục dự án, đóng Unity rồi chạy:
+- `TEAM_ID`: 10 ký tự sau `OU=` khi chạy lệnh dưới. Không đưa mã này lên GitHub.
+- `1`: số build. Mỗi lần tạo gói mới thì tăng lên 2, 3, 4…
 
-   ```bash
-   tools/testflight.sh TEAM_ID 1
-   ```
+```bash
+security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+```
 
-   Lần sau tăng số cuối: 2, 3, 4… Lệnh này build game, ký và tải lên App Store Connect.
-5. Trong App Store Connect → **Catship → TestFlight**, đợi bản build xử lý xong.
-6. Mời người thử:
-   - **Nội bộ** (tối đa 100 người, là thành viên trong App Store Connect): dùng được ngay, không cần Apple duyệt.
-   - **Bên ngoài** (tối đa 10.000 người, mời bằng email hoặc link công khai): bản build đầu tiên phải qua Apple duyệt. Điền phần Test Information trước: mô tả bên dưới, email nhận góp ý.
-7. Người thử cài app **TestFlight** từ App Store, mở lời mời rồi bấm Install. Mỗi bản build dùng được 90 ngày.
+Mất khoảng 3 phút. Sau khi game đổi giao diện hoặc thêm tính năng, chạy lại để gói chứa bản mới nhất.
+
+## Gói đã đạt điều kiện của Apple chưa
+
+Kiểm ngày 23/12/2026 trên gói của phiên bản 1.0, số build 1:
+
+| Điều kiện | Trong gói | Đạt |
+|---|---|---|
+| Build bằng Xcode 26 trở lên với iOS 26 SDK; từ tháng 4/2027 là iOS 27 SDK | Xcode 27.3, iOS 27.3 SDK | Có |
+| Chạy từ iOS 13 trở lên; từ tháng 4/2027 là iOS 15 | iOS 15.0 | Có |
+| Có khai báo quyền riêng tư của các thư viện Apple liệt kê (Firebase, GoogleUtilities, nanopb, UnityFramework…) | 16 khai báo của Firebase và thư viện đi kèm, 2 của Unity | Có |
+| Khai lý do khi dùng ngày sửa file, giờ khởi động máy, dung lượng ổ đĩa, UserDefaults | Game dùng cả 4 nhóm, đã khai cả 4 | Có |
+| Khai báo mã hóa | `ITSAppUsesNonExemptEncryption = NO`, vì game chỉ dùng HTTPS của Firebase | Có |
+| Icon 1024 × 1024, không trong suốt | Có trong gói | Có |
+| Chữ ký hợp lệ | `codesign --verify` không báo lỗi ở cả hai file | Có |
+| dSYM khớp với app (để đọc báo cáo crash) | Trùng mã UUID ở app và `UnityFramework` | Có |
+
+Chưa kiểm được: bước quét của App Store Connect, vì bước đó chỉ chạy khi tải lên bằng tài khoản trả phí.
+
+## Nếu sau này muốn tải lên
+
+1. Cần tài khoản **Apple Developer Program**, 99 USD một năm, hoặc được một team đã có tài khoản thêm vào.
+2. Trong [App Store Connect](https://appstoreconnect.apple.com) → **Apps → + → New App**: nền tảng iOS, tên `Catship`, bundle ID `com.cmcgameteam.meoshiptrasua`.
+3. Chạy `tools/testflight.sh TEAM_ID 2 --upload` với Team ID của tài khoản trả phí.
+4. **Catship → TestFlight**: điền Test Information bên dưới rồi mời người thử. Nhóm nội bộ (tối đa 100 người) dùng được ngay. Nhóm bên ngoài (tối đa 10.000 người) phải đợi Apple duyệt bản đầu tiên. Mỗi bản dùng được 90 ngày.
 
 ## Nội dung điền sẵn cho mục Test Information
 
@@ -51,8 +66,8 @@ Apple không có giá riêng cho sinh viên. Miễn phí chỉ dành cho tổ ch
 
 ## Ghi vào báo cáo
 
-Chỉ ghi "đã phát hành qua TestFlight" khi đã mời được người thử. Khi đó thêm: số build, số người đã cài, số lần chạy và số lần crash (xem trong TestFlight → bản build).
+Ghi "đã chuẩn bị gói TestFlight, chưa tải lên". Không ghi "đã phát hành qua TestFlight", vì chưa có người thử nào cài qua TestFlight.
 
 ## Nguồn
 
-Đọc ngày 23/12/2026 trên trang của Apple: [Developer account overview](https://developer.apple.com/support/compare-memberships/), [Enrollment](https://developer.apple.com/support/enrollment/), [Fee waiver](https://developer.apple.com/help/account/membership/fee-waivers/), [TestFlight](https://developer.apple.com/testflight/), [TestFlight overview](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/).
+Đọc ngày 23/12/2026 trên trang của Apple: [Upcoming requirements](https://developer.apple.com/news/upcoming-requirements/), [Các API phải khai lý do](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitype), [Submitting](https://developer.apple.com/ios/submit/), [Third-party SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/), [Developer account overview](https://developer.apple.com/support/compare-memberships/), [TestFlight](https://developer.apple.com/testflight/).
