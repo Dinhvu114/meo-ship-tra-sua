@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: a33e2d3960bc24bd8b5c64b06e2fdb63
+guid: 10097d49f5cd44d3d9e3ba6061c2e10e
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Baloo 2
+  - Be Vietnam Pro
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

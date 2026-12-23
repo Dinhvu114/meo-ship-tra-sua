@@ -15,13 +15,8 @@ namespace MeoShip.UI
     /// </summary>
     public class LeaderboardPanel : MonoBehaviour
     {
-        // Same colors as UIManager.
-        private static readonly Color Cream = new Color(1f, 0.96f, 0.88f, 1f);
-        private static readonly Color Brown = new Color(0.36f, 0.23f, 0.15f, 1f);
-        private static readonly Color BrownLight = new Color(0.55f, 0.40f, 0.30f, 1f);
-        private static readonly Color Pink = new Color(0.96f, 0.58f, 0.67f, 1f);
-        private static readonly Color Teal = new Color(0.42f, 0.76f, 0.73f, 1f);
-        private static readonly Color Dim = new Color(0.20f, 0.12f, 0.08f, 0.55f);
+        private static readonly Color Cream = UIFactory.Cream, Brown = UIFactory.Brown, BrownLight = UIFactory.BrownLight;
+        private static readonly Color Pink = UIFactory.Pink, Teal = UIFactory.Teal, Dim = UIFactory.DimOverlay;
         private static readonly Color[] Medals =
         {
             new Color(1f, 0.80f, 0.36f), new Color(0.83f, 0.86f, 0.89f), new Color(0.90f, 0.67f, 0.48f), // gold, silver, bronze
@@ -64,20 +59,20 @@ namespace MeoShip.UI
             LeaderboardService.Refresh();
         }
 
-        /// <summary>Round trophy button for the main menu, in the style of the sound button.</summary>
+        /// <summary>Podium button for the main menu, in the style of the sound button.</summary>
         public static Button CreateOpenButton(Transform parent)
         {
-            Button button = UIFactory.CreatePillButton(parent, "LeaderboardButton", "", new Vector2(150f, 150f), Cream, 70, Open);
-            Image trophy = UIFactory.CreateImage(button.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
-            trophy.sprite = GameArt.Get("ui_trophy");
-            UIFactory.Place(trophy.rectTransform, Center, Vector2.zero, new Vector2(96f, 96f));
+            Button button = UIFactory.CreatePillButton(parent, "LeaderboardButton", "", Vector2.zero, Cream, 70, Open);
+            Image podium = UIFactory.CreateImage(button.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
+            podium.sprite = GameArt.Get("ui_rank");
+            UIFactory.Place(podium.rectTransform, Center, Vector2.zero, new Vector2(86f, 86f));
             return button;
         }
 
         /// <summary>"Rank #12" for the Game Over card. Fills itself in when the server has answered.</summary>
         public static Text CreateRankLine(Transform parent)
         {
-            Text line = UIFactory.CreateText(parent, "RankLine", "", 44, BrownLight);
+            Text line = UIFactory.CreateText(parent, "RankLine", "", 40, Teal);
             line.gameObject.AddComponent<LeaderboardRankLine>();
             return line;
         }
@@ -116,10 +111,10 @@ namespace MeoShip.UI
             Image face = UIFactory.CreatePill(transform, "Card", Cream, CardSize, 80f, 18f);
             card = (RectTransform)face.transform.parent;
 
-            Text title = UIFactory.CreateText(card, "Title", "Leaderboard", 88, Brown);
+            Text title = UIFactory.CreateTitle(card, "Title", "Leaderboard", 88, Brown);
             UIFactory.Place(title.rectTransform, Top, new Vector2(55f, -45f), new Vector2(640f, 120f));
             Image trophy = UIFactory.CreateImage(card, "Trophy", Color.white, Vector2.zero);
-            trophy.sprite = GameArt.Get("ui_trophy");
+            trophy.sprite = GameArt.Get("ui_rank");
             UIFactory.Place(trophy.rectTransform, Top, new Vector2(-310f, -55f), new Vector2(104f, 104f));
 
             status = UIFactory.CreateText(card, "Status", "", 38, BrownLight);
@@ -186,7 +181,7 @@ namespace MeoShip.UI
             Transform window = face.transform.parent;
             UIFactory.Place((RectTransform)window, Center, new Vector2(0f, 380f), size);
 
-            Text title = UIFactory.CreateText(window, "Title", "Your nickname", 68, Brown);
+            Text title = UIFactory.CreateTitle(window, "Title", "Your nickname", 68, Brown);
             UIFactory.Place(title.rectTransform, Top, new Vector2(0f, -40f), new Vector2(740f, 100f));
 
             Image box = UIFactory.CreatePill(window, "NameInput", Color.white, new Vector2(680f, 124f), 50f, 0f);
