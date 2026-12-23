@@ -150,6 +150,8 @@ On narrow phones the card row is scaled down to fit.
 
 Smoke test: run the Mac build with `-autoplay -autoplaySeconds 90 -shots <dir>`: the bot climbs, screenshots the picker
 each time it opens and clicks the first card, then logs the live effects (`resumed=True` means the run went on).
+On an iPhone, IL2CPP gives `Environment.GetCommandLineArgs()` only the program name, so the bot also reads the same words
+from the environment variable `MEOSHIP_ARGS` (command in `docs/PLAYTEST2.md`, part A).
 
 ## Week 2: game art (style A) and height zones
 All in-game art is drawn as SVG in code in `ArtSource/game-art.html` (open it in a browser to see every sprite).

@@ -20,7 +20,7 @@ Playtest lần 1 với bạn cùng lớp (tuần 2). Kết quả dùng để s�
 ## Chuẩn bị
 
 - [ ] Bản build mới nhất trên `main`, đã cài trên iPhone của nhóm (cài bằng cáp qua Xcode, xem README mục "Run on your iPhone").
-- [ ] TestFlight chỉ dùng được nếu nhóm có tài khoản Apple Developer trả phí. Nhóm đang ký bằng Personal Team miễn phí, nên mặc định: người chơi dùng iPhone của nhóm.
+- [ ] TestFlight chỉ dùng được nếu nhóm có tài khoản Apple Developer trả phí. Nhóm đang ký bằng Personal Team miễn phí, nên mặc định: người chơi dùng iPhone của nhóm. Khi có tài khoản, làm theo [TESTFLIGHT.md](TESTFLIGHT.md).
 - [ ] Bản build ký bằng Apple ID miễn phí hết hạn sau 7 ngày: cài lại trong vòng 1 ngày trước buổi playtest.
 - [ ] Xóa kỷ lục cũ trên máy (PlayerPrefs `best_score`) để mỗi người bắt đầu từ 0.
 - [ ] Sạc đầy pin, bật âm lượng vừa phải, tắt thông báo (chế độ Tập trung).
