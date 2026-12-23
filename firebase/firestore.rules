@@ -1,0 +1,42 @@
+rules_version = '2';
+
+// Security rules of the online leaderboard (Cloud Firestore, project "catship-team").
+// The repo is public, so assume that strangers call the database directly. The game's own checks can be skipped;
+// these cannot. Tests: firebase/rules.test.mjs. Changes here do nothing until they are published (firebase/README.md).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One document per player: { name, score }. The document id is the player's anonymous account id.
+    match /scores/{playerId} {
+      // The list is public for players: any signed-in account may read it.
+      allow read: if request.auth != null;
+
+      // A player writes only their own row, and the score can only stay the same or go up.
+      allow create: if isOwner() && isValidRow();
+      allow update: if isOwner() && isValidRow()
+                    && request.resource.data.score >= resource.data.score;
+
+      // Nobody deletes, not even the owner. (The team can remove a row in the Firebase console.)
+      allow delete: if false;
+
+      function isOwner() {
+        return request.auth != null && request.auth.uid == playerId;
+      }
+
+      // Exactly two fields. Keep the limits in step with Nickname.cs and LeaderboardClient.MaxScore.
+      function isValidRow() {
+        let row = request.resource.data;
+        return row.keys().hasOnly(['name', 'score']) && row.keys().hasAll(['name', 'score'])
+            && row.name is string
+            // 1 to 12 characters: letters (with Vietnamese marks), digits, space . _ - and no space at either end.
+            && row.name.matches('[A-Za-z0-9\\x{00C0}-\\x{024F}\\x{1E00}-\\x{1EFF}._ -]{1,12}')
+            && row.name.trim() == row.name
+            && row.score is int
+            && row.score > 0 && row.score <= 100000;
+      }
+    }
+
+    // Everything else is closed: no other collection has a rule, and without a rule access is denied.
+  }
+}

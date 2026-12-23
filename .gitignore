@@ -53,3 +53,7 @@ Assets/Firebase/Plugins/x86_64.meta
 Assets/Firebase/m2repository/
 Assets/Firebase/m2repository.meta
 Assets/StreamingAssets.meta
+
+# Firebase emulator logs
+firebase/*.log
+firebase/.firebase/
