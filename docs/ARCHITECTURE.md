@@ -160,6 +160,7 @@ All pictures are drawn as SVG in code. Open `ArtSource/game-art.html` in a brows
 | `platforms.js` | The 6 kinds of platform, each in 3 widths |
 | `scenery.js` | The 4 backgrounds, the tea shop of the menu, the first platform |
 | `ui.js` | Sign, light box, cards, stamps, icons |
+| `icon.js` | The app icon; `ArtSource/export-icon.sh` renders it to `Assets/_Game/Icon/AppIcon.png` |
 | `sprites.js` | The list: name, size in pixels and part of the drawing for each PNG |
 
 `ArtSource/export.sh` renders them with headless Chrome into `Assets/_Game/Resources/GameArt/*.png`.
