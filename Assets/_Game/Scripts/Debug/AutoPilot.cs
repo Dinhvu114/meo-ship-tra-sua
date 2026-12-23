@@ -57,7 +57,7 @@ namespace MeoShip.DebugTools
 
         void Awake()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = LaunchArgs();
             active = Array.IndexOf(args, "-autoplay") >= 0;
             noSteer = Array.IndexOf(args, "-nosteer") >= 0;
             if (!active) { enabled = false; return; }
@@ -84,6 +84,18 @@ namespace MeoShip.DebugTools
             GameEvents.PlayerDied += OnDied;
             Invoke(nameof(StartGame), 3f);
             if (runIndex == 1 && Array.IndexOf(args, "-touchTest") >= 0) StartCoroutine(TouchTest());
+        }
+
+        /// <summary>
+        /// Command-line arguments, plus the words in the MEOSHIP_ARGS environment variable:
+        /// on iOS, Unity gives C# only the program name, so devicectl has to pass the options that way.
+        /// </summary>
+        static string[] LaunchArgs()
+        {
+            var args = new List<string>(Environment.GetCommandLineArgs());
+            string extra = Environment.GetEnvironmentVariable("MEOSHIP_ARGS");
+            if (!string.IsNullOrEmpty(extra)) args.AddRange(extra.Split(' '));
+            return args.ToArray();
         }
 
         // Logged in Start, after GameManager.Awake has cleared the cards for the new run.
