@@ -230,7 +230,7 @@ Không tin code trong game, vì người lạ có thể gọi thẳng máy chủ
 SDK thêm nhiều thư viện native (gRPC, abseil, LevelDB) vào app, trong khi game chỉ cần gửi một dòng và tải mười dòng. `UnityWebRequest` có sẵn trong Unity, và chạy giống nhau trên iPhone, Mac và trong Unity nên bot kiểm thử được. Đổi lại nhóm phải tự viết phần chờ gửi khi mất mạng. Game Center phải cài trong App Store Connect, cần tài khoản Apple Developer trả phí.
 
 **53. Người chơi có phải đăng nhập không? Game gửi những gì?**
-Không phải đăng nhập. Lần đầu gửi điểm, game tự tạo một tài khoản ẩn danh của Firebase, tức là một mã ngẫu nhiên. Game chỉ gửi biệt danh và điểm, không gửi tên thật, email hay mã máy. Xóa app rồi cài lại thì thành người chơi mới, dòng cũ vẫn còn trên bảng.
+Không phải đăng nhập. Lần đầu liên lạc với máy chủ, game tự tạo một tài khoản ẩn danh của Firebase, tức là một mã ngẫu nhiên. Game chỉ gửi biệt danh và điểm, không gửi tên thật, email hay mã máy. Xóa app rồi cài lại thì thành người chơi mới, dòng cũ vẫn còn trên bảng.
 
 ## 4. Câu hỏi khó
 

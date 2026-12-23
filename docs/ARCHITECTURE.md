@@ -181,11 +181,11 @@ that opens the list: the first 10 players, and the player's own row and rank eve
 Game Over shows the rank next to the best score.
 
 ### Where the data is
-Cloud Firestore in the Firebase project that already exists (free Spark plan), collection `scores`:
+Cloud Firestore in the Firebase project that already exists (free Spark plan, server in Singapore), collection `scores`:
 
 | Part | Value |
 |---|---|
-| Document id | Id of an anonymous Firebase account, made the first time the phone sends a score. Not a device id |
+| Document id | Id of an anonymous Firebase account, made the first time the game contacts the server. Not a device id |
 | `name` | Nickname, 1–12 characters. Starts as "Mèo 4821" (random number), the player can change it |
 | `score` | Highest score, whole number 1–100,000 |
 
