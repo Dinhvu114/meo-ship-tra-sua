@@ -142,41 +142,54 @@ one-off effects listen to `Upgrades.Picked`.
 | Extra Heart | 2 | +1 max HP and heal 1, per level (HUD shows 3–5 hearts) | `PlayerHealth.OnUpgradePicked`, `UIManager` |
 | Boba Magnet | 3 | Cups within 2.5 / 3.5 / 4.5 units fly to the cat | `Collectible` |
 
-Card look (approved design "A"): 3 cards side by side, each with a round colored badge and icon, the name, level dots,
-what it does, and a NEW tag. Icons are painted in code by `UI/CardArt.cs`; to use real art, drop
-`Assets/_Game/Resources/CardArt/<Type>.png` (e.g. `Jetpack.png`) and it is used instead.
-Menu **MeoShip/Export Card Icons** writes the painted icons to PNG files as a starting point for an artist.
-On narrow phones the card row is scaled down to fit.
+Card look: 3 cards side by side. Each has the icon in a colored window, the name, one tapioca pearl per level, what it
+does, and a NEW sticker. `UI/CardArt.cs` gives the icon (`Resources/GameArt/card_<Type>.png`) and the window color.
 
 Smoke test: run the Mac build with `-autoplay -autoplaySeconds 90 -shots <dir>`: the bot climbs, screenshots the picker
 each time it opens and clicks the first card, then logs the live effects (`resumed=True` means the run went on).
 On an iPhone, IL2CPP gives `Environment.GetCommandLineArgs()` only the program name, so the bot also reads the same words
 from the environment variable `MEOSHIP_ARGS` (command in `docs/PLAYTEST2.md`, part A).
 
-## Week 2: game art (style A) and height zones
-All in-game art is drawn as SVG in code in `ArtSource/game-art.html` (open it in a browser to see every sprite).
-`ArtSource/export.sh` renders it with headless Chrome into `Assets/_Game/Resources/GameArt/*.png`.
-`MeoShip.World.GameArt` loads those PNGs at runtime and builds the sprites (pixels per unit, pivot, tiling borders),
+## Game art, screens and height zones
+All pictures are drawn as SVG in code. Open `ArtSource/game-art.html` in a browser to see every one of them.
+
+| File in `ArtSource/art/` | What it draws |
+|---|---|
+| `draw.js` | Colors and small drawing helpers |
+| `characters.js` | Cat (4 poses), dog, bird, cup of milk tea |
+| `platforms.js` | The 6 kinds of platform, each in 3 widths |
+| `scenery.js` | The 4 backgrounds, the tea shop of the menu, the first platform |
+| `ui.js` | Sign, light box, cards, stamps, icons |
+| `sprites.js` | The list: name, size in pixels and part of the drawing for each PNG |
+
+`ArtSource/export.sh` renders them with headless Chrome into `Assets/_Game/Resources/GameArt/*.png`.
+`Editor/ArtImportSettings.cs` sets the import settings (keep the real size, clean compression).
+`MeoShip.World.GameArt` loads the PNGs at runtime and builds the sprites (pixels per unit, pivot, borders),
 so the prefabs and the scene do not change and a missing file falls back to the old placeholder.
 
 | Sprite | Used by |
 |---|---|
 | `cat_idle`, `cat_jump`, `cat_hurt`, `cat_jet` | `PlayerSkin` (added by `PlayerController`): jetpack while flying, hurt for 0.8 s after losing a heart, arms up while rising |
 | `dog`, `bird` | `EnemyBase.ArtName` (`PatrolEnemy`, `ChaserEnemy`) |
-| `boba` | `Collectible` |
-| `plat_street`, `plat_roof`, `plat_cloud`, `plat_metal` | normal platforms, picked by height |
-| `plat_moving`, `plat_box` | moving and breakable platforms |
+| `boba` | `Collectible`, HUD |
+| `plat_street`, `plat_roof`, `plat_cloud`, `plat_space` | normal platforms, picked by height |
+| `plat_moving`, `plat_box`, `plat_start` | moving platforms, breakable platforms, the wide first platform |
 | `bg_street`, `bg_roof`, `bg_sky`, `bg_space` | `ZoneBackground` |
+| `menu_*`, `over_*`, `card_*`, `ui_*` | `UIManager`, `UIFactory` |
 
-Platforms use `SpriteDrawMode.Tiled`: the 16 px end caps stay sharp and the middle repeats, and `Platform.Setup`
-sets the collider width instead of stretching the transform.
+`Platform.Setup` asks `GameArt.Platform` for the drawing. It takes the closest of the 3 widths and stretches it by 17% at
+most, so stripes, tiles and tape keep their shape. The collider gets the exact width.
 
 Height zones (`GameArt.ZoneStarts`): street 0, rooftops at sunset 100, above the clouds 250, space 500.
 `ZoneBackground` attaches itself to the main camera on every scene load and fades into the next zone
-over the last 20 units before it.
+over the last 20 units before it. Each picture is 25% taller than the screen and slides down while the cat climbs.
+
+Menu, cards and Game Over are placed with `UI/PhoneStage.cs`: positions are points on a 390 x 844 phone, the same numbers
+as in the design pictures, and the stage is fitted to every other screen. The HUD sits in the safe area.
+`UI/TextOutline.cs` draws the dark border around text that stands on the picture.
 
 ## Week 3: online leaderboard (`MeoShip.Online`)
-Players compare their **highest score**: one row per player with a nickname and a score. The menu has a trophy button
+Players compare their **highest score**: one row per player with a nickname and a score. The menu has a podium button
 that opens the list: the first 10 players, and the player's own row and rank even when it is below the first 10.
 Game Over shows the rank next to the best score.
 

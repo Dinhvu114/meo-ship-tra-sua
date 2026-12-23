@@ -42,6 +42,7 @@ Tất cả nằm trong `Assets/_Game/Scripts/`. Game chỉ có một scene là `
 | | `EnemySpawner.cs` | Quyết định bệ nào có địch |
 | `UI/` | `GameManager.cs` | Trạng thái Menu, Playing, GameOver |
 | | `UIManager.cs` | Dựng và cập nhật mọi màn hình |
+| | `PhoneStage.cs`, `UIFactory.cs` | Đặt hình cho vừa mọi cỡ máy, nút và chữ dùng chung |
 | | `ScoreManager.cs` | Điểm và kỷ lục |
 | | `LeaderboardPanel.cs` | Màn hình bảng xếp hạng, đổi biệt danh |
 | `Online/` | `LeaderboardClient.cs` | Bảng xếp hạng: điểm nào chưa gửi, gửi, tải danh sách |
@@ -129,10 +130,10 @@ Không. Không bao giờ có hai bệ hộp liền nhau, và bệ phía trên b�
 `Collectible.UpdateMagnet` đo khoảng cách tới mèo. Vào trong bán kính thì ly tách khỏi bệ và bay về phía mèo bằng `MoveTowards`, 12 m mỗi giây.
 
 **24. Nền đổi theo độ cao thế nào?**
-`ZoneBackground` có hai lớp nền. Trong 20 m trước mỗi mốc 100, 250, 500 m, lớp mới hiện dần đè lên lớp cũ. Bệ thường cũng đổi hình theo vùng (`GameArt.NormalPlatformAt`).
+`ZoneBackground` có hai lớp nền. Trong 20 m trước mỗi mốc 100, 250, 500 m, lớp mới hiện dần đè lên lớp cũ. Mỗi ảnh nền cao hơn màn hình 25% và trôi xuống chậm khi mèo lên cao. Bệ thường cũng đổi hình theo vùng (`GameArt.Platform`).
 
 **25. Lỗi "bệ rộng gấp đôi" là gì?**
-Bệ vừa tạo rộng gấp đôi thiết kế, bệ lấy lại từ pool thì đúng. Nguyên nhân: khi `drawMode` của `SpriteRenderer` chuyển sang `Tiled`, Unity tự đổi `localScale`. Sửa bằng cách đặt `localScale` ở cuối hàm `Platform.Setup`. Bot đo bề rộng mọi bệ để lỗi không quay lại.
+Bệ vừa tạo rộng gấp đôi thiết kế, bệ lấy lại từ pool thì đúng. Nguyên nhân: khi `drawMode` của `SpriteRenderer` rời kiểu `Simple`, Unity tự đổi `localScale`. Sửa bằng cách đặt `localScale` ở cuối hàm `Platform.Setup`. Bot đo bề rộng mọi bệ để lỗi không quay lại.
 
 ### 3.4 Kẻ địch
 
@@ -166,7 +167,7 @@ Có hai cách. Tác dụng lâu dài thì nơi cần tự đọc số mới, ví
 Điểm = độ cao lớn nhất (làm tròn xuống) × 10 + 50 cho mỗi ly trà sữa, có Double Boba thì 100. Kỷ lục lưu trong `PlayerPrefs` khóa `best_score`, chỉ ghi khi Game Over và phá kỷ lục.
 
 **35. Giao diện tự vừa mọi cỡ máy thế nào?**
-`CanvasScaler` lấy chuẩn 1080 × 1920 rồi co giãn theo màn hình. `SafeAreaFitter` đẩy tim, điểm và số ly ra khỏi phần tai thỏ. `UIManager.FitCardRow` thu nhỏ hàng thẻ khi màn hình hẹp.
+`CanvasScaler` lấy chuẩn 1080 × 1920 rồi co giãn theo màn hình. `SafeAreaFitter` đẩy tim, điểm và số ly ra khỏi phần tai thỏ. Menu, thẻ và Game Over đặt theo tọa độ của màn hình 390 × 844, `PhoneStage` phóng to hoặc thu nhỏ cả khung cho vừa máy.
 
 ### 3.6 Âm thanh, hiệu ứng, Firebase
 
@@ -256,7 +257,7 @@ Viết lớp kế thừa `EnemyBase` với cách di chuyển riêng, tạo prefa
 Nhóm ưu tiên vòng chơi chính, một lượt chỉ 1–2 phút. Cách làm đã có sẵn: `Time.timeScale = 0` như lúc chọn thẻ, cộng một bảng giao diện.
 
 **Phần nào nhóm tự làm, phần nào dùng của người khác?**
-Trả lời đúng sự thật. Dùng của người khác: Unity, Firebase SDK, âm thanh CC0 và font Baloo 2 (nguồn ghi trong [CREDITS.md](CREDITS.md)). Công cụ hỗ trợ khi làm bài: [nhóm ghi đúng thực tế].
+Trả lời đúng sự thật. Dùng của người khác: Unity, Firebase SDK, âm thanh CC0, font Phudu và Be Vietnam Pro (nguồn ghi trong [CREDITS.md](CREDITS.md)). Công cụ hỗ trợ khi làm bài: [nhóm ghi đúng thực tế].
 
 ## 5. Nếu thầy yêu cầu sửa thử tại chỗ
 
