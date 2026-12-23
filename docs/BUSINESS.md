@@ -5,7 +5,7 @@ File này trả lời hai câu thầy hỏi:
 1. Không có tiền, hoặc chỉ có khoảng 100$, thì quảng cáo game ở nước nào?
 2. Game kiếm tiền bằng cách nào, kịch bản ra sao?
 
-Đây là kế hoạch. Phiên bản hiện tại **không có quảng cáo và không bán gì** (xem [SCOPE.md](SCOPE.md)).
+Đây là kế hoạch cho sau này. Phiên bản hiện tại **không có quảng cáo và không bán gì** (xem [SCOPE.md](SCOPE.md)).
 
 Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tới bảng nguồn ở [mục 5](#5-nguồn). Chỗ ghi *giả định* là nhóm tự đặt, chưa có nguồn. "$" là đô la Mỹ.
 
@@ -14,8 +14,8 @@ Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tớ
 | Câu hỏi | Trả lời |
 |---|---|
 | Có 0$ | **Việt Nam**: thi điểm ở trường, TikTok, nhóm Facebook và Zalo |
-| Có khoảng 100$ | **Philippines**: chủ yếu Apple Ads, một phần nhỏ Facebook và Instagram. Mua được khoảng 127–312 lượt cài |
-| Trước khi tiêu đồng đầu tiên | Game phải có trên App Store Philippines. Tài khoản Apple giá 99$ một năm, gần bằng cả ngân sách |
+| Có khoảng 100$ tiền quảng cáo | **Philippines**: chủ yếu Apple Ads, một phần nhỏ Facebook và Instagram. Mua được khoảng 127–312 lượt cài |
+| Trước khi tiêu đồng đầu tiên | Game phải có trên App Store. Việc đó cần tài khoản Apple Developer, 99$ một năm, tính riêng ngoài 100$ |
 | Kiếm tiền bằng gì | Video có thưởng, quảng cáo toàn màn hình có giới hạn, mua một lần để bỏ quảng cáo, trang phục cho mèo |
 | Thu được bao nhiêu | Trường hợp trung bình: 1.000 lượt cài một tháng thu khoảng **12$** (khoảng 310.000 đồng, S18) |
 | 100$ có quay lại không | **Không**, trong cả ba trường hợp. 100$ là tiền để đo và học, không phải để sinh lời |
@@ -75,8 +75,8 @@ Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tớ
 
 **Bảng này nói gì:**
 
-1. Việt Nam rẻ nhất nhưng **chưa được chạy**. Luật cấm quảng cáo game khi chưa có giấy xác nhận phát hành, và giấy đó chỉ cấp cho doanh nghiệp (S37).
-2. **Không nước nào tự hoàn vốn.** Một người phải chơi 32–52 ngày mới bù được giá cài, trong khi game ở mức giữa của châu Á chỉ giữ một người khoảng 2 ngày trong tháng đầu (tính từ S31, xem mục 3.5). Nước giàu trả tiền quảng cáo cao hơn, nhưng giá cài cũng đắt theo.
+1. Việt Nam rẻ nhất nhưng **chưa được chạy**. Luật cấm quảng cáo game khi chưa có giấy xác nhận phát hành, và giấy đó chỉ cấp cho doanh nghiệp (S36).
+2. **Không nước nào tự hoàn vốn.** Một người phải chơi 32–52 ngày mới bù được giá cài, trong khi game ở mức giữa của châu Á chỉ giữ một người khoảng 2 ngày trong tháng đầu (tính từ S30, xem mục 3.5). Nước giàu trả tiền quảng cáo cao hơn, nhưng giá cài cũng đắt theo.
 3. Vì vậy nhóm chọn nơi **học được nhiều nhất với 100$**: được nhiều lượt cài, không phải dịch, ít đối thủ mạnh.
 
 ### 2.3. Khuyến nghị
@@ -95,6 +95,8 @@ Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tớ
 
 ### 2.4. Kế hoạch 100$ ở Philippines
 
+100$ ở đây chỉ là tiền quảng cáo. Kế hoạch này để làm sau, khi game đã có trên App Store (mục 2.5).
+
 **Chia tiền theo kênh và ngày**
 
 | Ngày | Apple Ads | Facebook và Instagram | Đã tiêu | Làm gì |
@@ -107,10 +109,10 @@ Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tớ
 
 **Vì sao chọn các kênh này**
 
-- **Apple Ads** hiện đúng lúc người ta tìm game trên App Store, và trang quản lý có sẵn số lượt cài. Kênh này có ở Philippines (S22). Một lượt tải ở đây tốn trung bình 0,40–0,65$, và nguồn này xếp Philippines vào nhóm nên thử bằng ngân sách nhỏ (S10, tính trên app thuê bao, không riêng game).
-- **Facebook và Instagram** để thử video nào hút người. Loại quảng cáo "cài ứng dụng" trên iPhone cần SDK của Meta trong game, nên nhóm dùng loại "lưu lượng truy cập" dẫn tới link App Store (S25). Lượt tải đếm bằng link chiến dịch của App Store Connect, hiện số khi có từ 5 lượt (S23). Nhóm chưa tạo thử chiến dịch; nếu Meta không cho thì chuyển 20$ này sang Apple Ads.
-- **Không chạy quảng cáo TikTok.** Mỗi chiến dịch phải trên 50$ và mỗi nhóm quảng cáo trên 20$ một ngày (S24), nên 100$ chưa đủ 5 ngày. TikTok chỉ dùng để đăng video miễn phí.
-- **Không mua từ khóa là tên game khác.** Ở Mỹ, cách này tốn 8,69$ một lượt cài, so với 1,34$ khi để Apple tự tìm từ khóa (S29).
+- **Apple Ads** hiện đúng lúc người ta tìm game trên App Store, và trang quản lý có sẵn số lượt cài. Kênh này có ở Philippines (S21). Một lượt tải ở đây tốn trung bình 0,40–0,65$, và nguồn này xếp Philippines vào nhóm nên thử bằng ngân sách nhỏ (S10, tính trên app thuê bao, không riêng game). Tài khoản mới, đã nối với App Store Connect và thêm thẻ, được Apple tự động tặng 100$ để chạy thử (S20). Nếu được tặng, phần Apple Ads trong bảng chỉ còn tốn thuế. Apple có thể không báo khi tiền tặng đã hết, nên phải đặt sẵn ngày kết thúc chiến dịch.
+- **Facebook và Instagram** để thử video nào hút người. Loại quảng cáo "cài ứng dụng" trên iPhone cần SDK của Meta trong game, nên nhóm dùng loại "lưu lượng truy cập" dẫn tới link App Store (S24). Lượt tải đếm bằng link chiến dịch của App Store Connect, hiện số khi có từ 5 lượt (S22). Nhóm chưa tạo thử chiến dịch; nếu Meta không cho thì chuyển 20$ này sang Apple Ads.
+- **Không chạy quảng cáo TikTok.** Mỗi chiến dịch phải trên 50$ và mỗi nhóm quảng cáo trên 20$ một ngày (S23), nên 100$ chưa đủ 5 ngày. TikTok chỉ dùng để đăng video miễn phí.
+- **Không mua từ khóa là tên game khác.** Ở Mỹ, cách này tốn 8,69$ một lượt cài, so với 1,34$ khi để Apple tự tìm từ khóa (S28).
 
 **Người xem:** người dùng iPhone ở Philippines, 18–30 tuổi, thích mèo, trà sữa hoặc game nhẹ. Không nhắm người dưới 18 tuổi. Riêng Apple Ads chọn theo từ khóa, không chọn theo tuổi.
 
@@ -145,14 +147,16 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 
 - Một nhóm từ khóa hoặc một video tiêu hết 5$ mà chưa có lượt cài nào: tắt.
 - Tiêu 60$ mà giá một lượt cài vẫn trên 1,58$: dừng, giữ lại 40$, sửa icon và ảnh cửa hàng trước.
-- D1 dưới 12,5% (ngang nhóm 25% game thấp nhất thế giới, S31): dừng và sửa game. Mua thêm người lúc này là phí tiền.
-- Giá từ 0,79$ trở xuống và D1 từ 17,5% trở lên (mức giữa của châu Á, S31): dồn 30$ còn lại vào kênh rẻ hơn.
+- D1 dưới 12,5% (ngang nhóm 25% game thấp nhất thế giới, S30): dừng và sửa game. Mua thêm người lúc này là phí tiền.
+- Giá từ 0,79$ trở xuống và D1 từ 17,5% trở lên (mức giữa của châu Á, S30): dồn 30$ còn lại vào kênh rẻ hơn.
 
 40$ chỉ mua được khoảng 51–125 lượt cài, nên D1 đo được có thể lệch 7–11 điểm phần trăm. Con số này đủ để biết game giữ người rất kém hay không, chưa đủ để so hai kênh gần bằng nhau.
 
 ### 2.5. Phải có gì trước khi tiêu đồng đầu tiên
 
-**Hiện nay chưa nên chi đồng nào cho quảng cáo**, vì người xem không có chỗ để cài game. Nhóm đang ký bằng Apple ID miễn phí: chỉ cài được bằng cáp lên máy của nhóm và hết hạn sau 7 ngày (S19).
+**Game phải có trên App Store thì quảng cáo cài đặt mới có chỗ để dẫn tới. Việc đó cần tài khoản Apple Developer, giá 99$ một năm (S19), tính riêng ngoài 100$ tiền quảng cáo.** Hiện nhóm chỉ chuẩn bị gói TestFlight và không mở tài khoản này (xem [TESTFLIGHT.md](TESTFLIGHT.md)).
+
+Khi làm thật, cần đủ sáu việc:
 
 - [ ] Game được Apple duyệt và có trên App Store Philippines.
 - [ ] Trang cửa hàng tiếng Anh đủ chữ và ảnh (bản nháp đã có trong [ASO.md](ASO.md)).
@@ -161,19 +165,7 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 - [ ] Một bạn từ 18 tuổi đứng tên và trả bằng thẻ của chính mình.
 - [ ] Bỏ chọn Việt Nam ở danh sách nước phát hành, vì game chưa có giấy phép (mục 3.6).
 
-**Phí Apple ăn gần hết 100$.** Tài khoản Apple Developer giá 99$ một năm (S19). Nếu 100$ là tất cả số tiền thì trả phí xong còn 1$, mua được 1–3 lượt cài. Có năm cách, nhóm quyết định:
-
-| Cách | Nhóm trả | Được gì | Đổi lại |
-|---|---|---|---|
-| **A. Tài khoản Apple, dùng 100$ Apple Ads tặng** | 99$ | Có App Store và 100$ quảng cáo | Phải có app đang ở trên App Store, nối với App Store Connect và thêm thẻ. Apple có thể đổi hoặc hủy ưu đãi, thuế nhóm tự trả (S21) |
-| B. Tài khoản Apple, tự trả quảng cáo | 199$ | Không phụ thuộc ưu đãi | Gấp đôi ngân sách |
-| C. Trường đứng tên tài khoản | 100$ | Không mất 99$ | Trường phải tự đăng ký. Tài khoản miễn phí không được bán hàng trong app (S20) |
-| D. Google Play | 25$ + 75$ quảng cáo | 87,5% điện thoại ở Philippines là Android. Giá cài 0,09–0,23$, nên 75$ mua được 326–833 lượt (S8, S9, S26) | Phải làm bản Android. Tài khoản cá nhân mới cần 12 người thử trong 14 ngày |
-| E. Bản web, ví dụ trên itch.io | 0$ | Ai có link cũng chơi được, kể cả trên iPhone (S27) | Phải làm và thử bản web. Không có App Store nên không đo được giá một lượt cài |
-
-**Khuyến nghị:** nếu chỉ có đúng 100$ thì chọn **A**. Nếu không muốn chi tiền thì chọn **E**.
-
-Đây là lựa chọn cho sau này. Hiện nhóm chỉ chuẩn bị gói TestFlight và chưa trả phí cho Apple (xem [TESTFLIGHT.md](TESTFLIGHT.md)).
+Muốn nhiều người chơi được mà không qua App Store thì có hai cách rẻ hơn: bản web, 0$ (S26), hoặc Google Play, 25$ một lần nhưng cần 12 người thử trong 14 ngày (S25). Cả hai đều cần một bản build mới, nằm ngoài phiên bản này.
 
 ## 3. Phần 2: Kiếm tiền
 
@@ -183,7 +175,7 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 
 | Cách | Vì sao hợp với game này |
 |---|---|
-| Xem video để chơi tiếp một lần | Người chơi tự chọn, đúng lúc tiếc nhất. Khi hết mạng hoặc hết đồ, 38,1% người chơi chịu xem; đặt giữa hai màn thì chỉ 23,8% (S30). Crossy Road từng thu hơn 1 triệu$ từ video trong 20 ngày (S6) |
+| Xem video để chơi tiếp một lần | Người chơi tự chọn, đúng lúc tiếc nhất. Khi hết mạng hoặc hết đồ, 38,1% người chơi chịu xem; đặt giữa hai màn thì chỉ 23,8% (S29). Crossy Road từng thu hơn 1 triệu$ từ video trong 20 ngày (S6) |
 | Xem video để nhân đôi số ly vừa nhặt | Có ích cho trang phục, không làm điểm bị sai |
 | Quảng cáo toàn màn hình giữa các lượt | Một lượt chỉ 1–2 phút nên có nhiều chỗ nghỉ tự nhiên. Cách này dễ làm người chơi khó chịu nhất nên phải giới hạn chặt |
 | Mua một lần 1,99$ để bỏ quảng cáo | Dễ hiểu, không phải trả tiền để thắng. Sáu trong mười game ở mục 2.1 có bán gói bỏ quảng cáo, Bubble Tea! bán đúng giá này |
@@ -195,7 +187,7 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 |---|---|
 | Banner khi đang chơi | Nằm đúng chỗ ngón tay giữ để lái. Tiền rất ít: 0,05–0,25$ cho 1.000 lượt xem (S11) |
 | Hết mạng phải chờ | Chặn đúng điều game cần: ngã rồi chơi lại ngay |
-| Hộp quà ngẫu nhiên | Đẩy độ tuổi lên 9+, ở Việt Nam là 12+, và phải công bố tỉ lệ (S33, S35) |
+| Hộp quà ngẫu nhiên | Đẩy độ tuổi lên 9+, ở Việt Nam là 12+, và phải công bố tỉ lệ (S32, S34) |
 | Bán điểm hoặc bán thẻ nâng cấp | Kỷ lục mất công bằng, buổi thi điểm không còn ý nghĩa |
 | Bắt trả tiền để tải | Doodle Jump bản trả phí có 5 đánh giá ở Việt Nam, Doodle Jump 2 miễn phí có 397 (S1) |
 | Thuê bao theo tuần hoặc tháng | Phải có nội dung mới liên tục, nhóm 4 người không làm kịp |
@@ -215,7 +207,7 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 - Lúc mèo đang nhảy. Không banner, không hộp thoại.
 - Màn **Pick an upgrade**, khi người chơi đang chọn thẻ.
 - 0,6 giây từ lúc thua tới lúc bảng Game Over hiện ra, và khi bảng đang báo "New best!".
-- Lúc mở app và thoát app. AdMob cũng cấm hai chỗ này (S28).
+- Lúc mở app và thoát app. AdMob cũng cấm hai chỗ này (S27).
 - Ngay sau khi vừa xem một video có thưởng.
 - Ba lượt đầu tiên của người mới: không quảng cáo, không mời mua.
 
@@ -245,7 +237,7 @@ Người như Mia rất hiếm. Trong mô hình trung bình ở mục 3.5, 1.000
 | Giai đoạn | Làm gì | Điều kiện để sang bước sau |
 |---|---|---|
 | **Trước khi phát hành** | Có tài khoản Apple, lên App Store Philippines. Playtest xong. Làm phần lưu tổng số ly. Quay hai video quảng cáo | Đủ sáu việc ở mục 2.5 |
-| **Tháng 1** | Phát hành bản không quảng cáo, không bán gì. Chạy 100$ trong 14 ngày để đo | D1 từ 17,5% và D7 từ 2,7% (mức giữa của châu Á, S31). Thấp hơn thì sửa game, chưa thêm quảng cáo |
+| **Tháng 1** | Phát hành bản không quảng cáo, không bán gì. Chạy 100$ trong 14 ngày để đo | D1 từ 17,5% và D7 từ 2,7% (mức giữa của châu Á, S30). Thấp hơn thì sửa game, chưa thêm quảng cáo |
 | **Tháng 2** | Thêm hai nút xem video và trang phục | D1 không giảm quá 2 điểm phần trăm. Mỗi người xem từ 0,5 video một ngày |
 | **Tháng 3–4** | Thêm quảng cáo toàn màn hình và Remove ads **trong cùng một bản** | D7 không giảm quá 1 điểm phần trăm. Cứ 1.000 lượt cài thu từ 12$ |
 | **Tháng 5–6** | Thêm gói trang phục trả tiền thật nếu từ 0,15% người cài đã mua Remove ads. Thử thêm Malaysia | Thu từ 8,25$ một tháng, đủ bù 99$ phí Apple một năm. Không đạt thì không gia hạn tài khoản |
@@ -259,16 +251,16 @@ Các mốc 2 điểm, 1 điểm và 0,5 video là *giả định* của nhóm.
 | Đầu vào | Thấp | Trung bình | Cao | Lấy từ đâu |
 |---|---|---|---|---|
 | Lượt cài mới một tháng | 100 | 1.000 | 10.000 | *Giả định.* Để so: game trà sữa mới [Cozy Boba](https://play.google.com/store/apps/details?id=vn.tiemtrasua.game) có 13.380 lượt cài Android sau 60 ngày (S2) |
-| Quay lại sau 1 ngày (D1) | 12,5% | 17,5% | 32,8% | Nguồn S31: nhóm 25% thấp nhất thế giới; mức giữa châu Á; nhóm 10% cao nhất châu Á |
-| Quay lại sau 7 ngày (D7) | 1,7% | 2,7% | 8,7% | Nguồn S31, như trên |
-| Quay lại sau 30 ngày (D30) | 0,5% | 0,5% | 2,6% | Nguồn S31, như trên |
-| Số lượt chơi một người một ngày | 3 | 6 | 10 | *Giả định.* Lượt chơi 1–2 phút; người chơi châu Á ở mức giữa chơi 11,8 phút một ngày (S31) |
+| Quay lại sau 1 ngày (D1) | 12,5% | 17,5% | 32,8% | Nguồn S30: nhóm 25% thấp nhất thế giới; mức giữa châu Á; nhóm 10% cao nhất châu Á |
+| Quay lại sau 7 ngày (D7) | 1,7% | 2,7% | 8,7% | Nguồn S30, như trên |
+| Quay lại sau 30 ngày (D30) | 0,5% | 0,5% | 2,6% | Nguồn S30, như trên |
+| Số lượt chơi một người một ngày | 3 | 6 | 10 | *Giả định.* Lượt chơi 1–2 phút; người chơi châu Á ở mức giữa chơi 11,8 phút một ngày (S30) |
 | Video có thưởng một người xem một ngày | 0,25 | 0,5 | 1,4 | Nguồn S11, Philippines: 0,51 và 1,38. Thấp: *giả định* một nửa |
 | Quảng cáo toàn màn hình một người xem một ngày | 0,7 | 1,4 | 1,6 | Nguồn S11, Philippines: 1,38 và 1,61. Thấp: *giả định* một nửa |
 | Thu từ 1.000 lượt xem video có thưởng | 1,4$ | 2,9$ | 5,5$ | Nguồn S11 (Philippines 2,86$) và S12 (Đông Nam Á 5,52$). Thấp: *giả định* một nửa |
 | Thu từ 1.000 lượt xem toàn màn hình | 1,1$ | 2,3$ | 3,1$ | Nguồn S11 (2,27$) và S12 (3,05$). Thấp: *giả định* một nửa |
 | Tỉ lệ người cài mua Remove ads | 0% | 0,15% | 0,4% | *Giả định*, dựa trên S9: 0,13–0,41% người chơi iPhone ở 8 nước trả tiền. Không có số liệu cho Philippines |
-| Nhóm nhận từ một lần mua | 1,69$ | 1,69$ | 1,69$ | Giá 1,99$ là *giả định*. Apple giữ 15% (S32). Chưa trừ thuế |
+| Nhóm nhận từ một lần mua | 1,69$ | 1,69$ | 1,69$ | Giá 1,99$ là *giả định*. Apple giữ 15% (S31). Chưa trừ thuế |
 | Giá mua một lượt cài | 0,79$ | 0,55$ | 0,32$ | Nguồn S9. Mức giữa là trung bình của hai đầu |
 
 **Công thức**
@@ -325,7 +317,7 @@ Tổng            = 11,88$ một tháng
 
 Nói gọn cho dễ nhớ: 1.000 lượt cài thu khoảng 12$, còn mua 1.000 lượt cài ở Philippines tốn 320–790$. Vì vậy 100$ chỉ để đo giá một lượt cài, D1 và video nào hút người.
 
-Tiền cũng về chậm: AdMob chỉ trả khi đủ 100$ (S28). Ở trường hợp trung bình phải gần 11 tháng mới nhận lần đầu.
+Tiền cũng về chậm: AdMob chỉ trả khi đủ 100$ (S27). Ở trường hợp trung bình phải gần 11 tháng mới nhận lần đầu.
 
 ### 3.6. Apple và pháp luật yêu cầu gì
 
@@ -333,12 +325,12 @@ Nhóm tự đọc văn bản, đây không phải tư vấn luật.
 
 | Chủ đề | Yêu cầu | Nhóm sẽ làm |
 |---|---|---|
-| Quyền theo dõi (hộp hỏi của iPhone) | Muốn theo dõi người dùng qua app của công ty khác thì phải hỏi. Không được thưởng để người chơi bấm đồng ý (S33, S34) | Chỉ dùng quảng cáo không cá nhân hóa, không theo dõi, nên không cần hộp hỏi. Tiền mỗi lượt xem có thể thấp hơn |
-| Độ tuổi | Game 4+ vẫn được có quảng cáo nhưng phải khai. Quảng cáo phải hợp độ tuổi và có nút đóng dễ thấy (S33, S35) | Khai lại bảng câu hỏi độ tuổi. Chỉ nhận quảng cáo mức phù hợp mọi lứa tuổi |
-| Trẻ em | App dành chủ yếu cho trẻ em không nên có quảng cáo và công cụ phân tích của bên khác (S33). Mỹ: người dưới 13 tuổi cần cha mẹ đồng ý mới được đưa dữ liệu cho mạng quảng cáo (S40). Việt Nam: cha mẹ hoặc người giám hộ thực hiện quyền thay trẻ (S39) | Không đăng ký mục Kids. Vì nhóm chọn độ tuổi 4+, bật chế độ trẻ em của AdMob cho mọi người chơi (S28) |
-| Hoa hồng | Hàng trong app phải bán qua Apple và có nút khôi phục (S33). Apple giữ 30%, hoặc 15% nếu đăng ký chương trình doanh nghiệp nhỏ và thu không quá 1 triệu$ một năm (S32) | Đăng ký mức 15% trước khi bán. 1,99$ còn khoảng 1,69$, chưa trừ thuế |
-| Giấy phép game ở Việt Nam | Apple: game phải có giấy phép mới được ở lại App Store Việt Nam (S36). Nghị định 147/2024: chỉ doanh nghiệp có giấy chứng nhận và giấy xác nhận cho từng game mới được phát hành (Điều 37); chưa có thì không được quảng cáo (Điều 54) (S37) | Không phát hành và không chạy quảng cáo ở Việt Nam. Muốn vào thì hợp tác với công ty đã có giấy |
-| Quảng cáo trong app ở Việt Nam | Tắt được bằng một lần chạm, video chờ tối đa 5 giây, không có nút tắt giả (S38) | Áp dụng cho mọi nước |
+| Quyền theo dõi (hộp hỏi của iPhone) | Muốn theo dõi người dùng qua app của công ty khác thì phải hỏi. Không được thưởng để người chơi bấm đồng ý (S32, S33) | Chỉ dùng quảng cáo không cá nhân hóa, không theo dõi, nên không cần hộp hỏi. Tiền mỗi lượt xem có thể thấp hơn |
+| Độ tuổi | Game 4+ vẫn được có quảng cáo nhưng phải khai. Quảng cáo phải hợp độ tuổi và có nút đóng dễ thấy (S32, S34) | Khai lại bảng câu hỏi độ tuổi. Chỉ nhận quảng cáo mức phù hợp mọi lứa tuổi |
+| Trẻ em | App dành chủ yếu cho trẻ em không nên có quảng cáo và công cụ phân tích của bên khác (S32). Mỹ: người dưới 13 tuổi cần cha mẹ đồng ý mới được đưa dữ liệu cho mạng quảng cáo (S39). Việt Nam: cha mẹ hoặc người giám hộ thực hiện quyền thay trẻ (S38) | Không đăng ký mục Kids. Vì nhóm chọn độ tuổi 4+, bật chế độ trẻ em của AdMob cho mọi người chơi (S27) |
+| Hoa hồng | Hàng trong app phải bán qua Apple và có nút khôi phục (S32). Apple giữ 30%, hoặc 15% nếu đăng ký chương trình doanh nghiệp nhỏ và thu không quá 1 triệu$ một năm (S31) | Đăng ký mức 15% trước khi bán. 1,99$ còn khoảng 1,69$, chưa trừ thuế |
+| Giấy phép game ở Việt Nam | Apple: game phải có giấy phép mới được ở lại App Store Việt Nam (S35). Nghị định 147/2024: chỉ doanh nghiệp có giấy chứng nhận và giấy xác nhận cho từng game mới được phát hành (Điều 37); chưa có thì không được quảng cáo (Điều 54) (S36) | Không phát hành và không chạy quảng cáo ở Việt Nam. Muốn vào thì hợp tác với công ty đã có giấy |
+| Quảng cáo trong app ở Việt Nam | Tắt được bằng một lần chạm, video chờ tối đa 5 giây, không có nút tắt giả (S37) | Áp dụng cho mọi nước |
 
 Nhóm không tìm thấy quy định phải xin giấy phép cho game thường ở Philippines. Không tìm thấy không có nghĩa là không có, nên phải hỏi lại trước khi phát hành.
 
@@ -375,28 +367,27 @@ Tất cả được mở lại ngày 23/12/2026.
 | S16 | Apple, [Search API](https://itunes.apple.com/search?term=boba&country=ph&entity=software&limit=200): đếm game có từ 1.000 đánh giá trong tối đa 200 kết quả đầu. Kết quả tìm kiếm đổi theo giờ, đếm lại lệch 1–2 game là bình thường | 23/12/2026 |
 | S17 | DataReportal, Digital 2027: [Philippines](https://datareportal.com/reports/digital-2027-philippines), [Việt Nam](https://datareportal.com/reports/digital-2027-vietnam), [Indonesia](https://datareportal.com/reports/digital-2027-indonesia), [Thái Lan](https://datareportal.com/reports/digital-2027-thailand), [Malaysia](https://datareportal.com/reports/digital-2027-malaysia), [Nhật Bản](https://datareportal.com/reports/digital-2027-japan), [Mỹ](https://datareportal.com/reports/digital-2027-united-states-of-america) | 10/2026 |
 | S18 | Tỉ giá 26.072 đồng một đô la: [ExchangeRate-API](https://open.er-api.com/v6/latest/USD) | 23/12/2026 |
-| S19 | Apple, [phí Apple Developer Program](https://developer.apple.com/help/account/membership/program-enrollment/) và [giới hạn của tài khoản miễn phí](https://developer.apple.com/help/account/basics/about-your-developer-account) | 23/12/2026 |
-| S20 | Apple, [miễn phí thành viên cho trường và tổ chức](https://developer.apple.com/help/account/membership/fee-waivers/) | 23/12/2026 |
-| S21 | Apple Ads, [100\$ tặng tài khoản mới](https://ads.apple.com/app-store/help/billing/0032-apple-ads-promo-credit) và [điều khoản](https://ads.apple.com/promo-terms) | 23/12/2026 |
-| S22 | Apple Ads, [cách tính tiền và đo](https://ads.apple.com/app-store) và [danh sách nước](https://ads.apple.com/app-store/countries-and-regions) | 23/12/2026 |
-| S23 | Apple, [link chiến dịch trong App Store Connect](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links) | 23/12/2026 |
-| S24 | TikTok, [ngân sách tối thiểu](https://ads.tiktok.com/resources/help/article/budget?lang=en) | 23/12/2026 |
-| S25 | Meta, [yêu cầu với quảng cáo cài ứng dụng iPhone](https://developers.facebook.com/documentation/app-ads/SKAdNetwork-aem-and-limitations.md) và [mục tiêu lưu lượng truy cập](https://www.facebook.com/business/ads/ad-objectives/traffic) | 23/12/2026 |
-| S26 | Google Play, [phí 25\$](https://support.google.com/googleplay/android-developer/answer/6112435) và [12 người thử trong 14 ngày](https://support.google.com/googleplay/android-developer/answer/14151465) | 23/12/2026 |
-| S27 | Unity, [trình duyệt chạy được bản web](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/intro/browsercompatibility); itch.io, [đăng game HTML5](https://itch.io/docs/creators/html5) | 23/12/2026 |
-| S28 | Google AdMob: [mức thanh toán](https://support.google.com/admob/answer/2772208), [chỗ không được đặt quảng cáo toàn màn hình](https://support.google.com/admob/answer/6201362), [quảng cáo và trẻ em](https://support.google.com/admob/answer/6223431) | 23/12/2026 |
-| S29 | AppTweak, [Apple Ads benchmarks 2026](https://www.apptweak.com/en/aso-blog/apple-ads-benchmarks) | Mỹ, 2025 |
-| S30 | Unity, [Mobile Growth and Monetization Report 2024](https://unity.com/resources/mobile-growth-monetization-report-2024) | báo cáo năm 2024 |
-| S31 | GameAnalytics, [2026 Mobile and PC Benchmarks](https://investgame.net/wp-content/uploads/2026/01/2026-01-27-2026-mobile-pc-benchmarks_compressed.pdf) | 2025 |
-| S32 | Apple, [mức 15% cho doanh nghiệp nhỏ](https://developer.apple.com/app-store/small-business-program/) và [mức chuẩn 30%](https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/) | 23/12/2026 |
-| S33 | Apple, [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), mục 1.3, 2.5.18, 3.1.1, 5.1.2, 5.1.4 | 23/12/2026 |
-| S34 | Apple, [quyền riêng tư và theo dõi](https://developer.apple.com/support/user-privacy-and-data-use/) | 23/12/2026 |
-| S35 | Apple, [bảng độ tuổi](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) | 23/12/2026 |
-| S36 | Apple, [Game distribution on the App Store in Vietnam](https://developer.apple.com/news/?id=06h4gf33) | 4/2/2025 |
-| S37 | [Nghị định 147/2024/NĐ-CP](https://vanban.org/van-ban/nghi-dinh-147-2024-nd-cp-quan-ly-cung-cap-su-dung-dich-vu-internet-thong-tin), bản đã ghép sửa đổi của Nghị định 116/2026 và 237/2026, Điều 37, 52, 54 | bản hiện hành từ 1/7/2026 |
-| S38 | [Nghị định 342/2025/NĐ-CP](https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao), Điều 17 | từ 15/2/2026 |
-| S39 | [Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15](https://vanban.chinhphu.vn/?pageid=27160&docid=214590), Điều 24, đọc qua [bài phân tích của Tạp chí Luật sư Việt Nam](https://lsvn.vn/bao-ve-du-lieu-ca-nhan-cua-tre-em-theo-luat-bao-ve-du-lieu-ca-nhan-nam-2025-khoang-trong-phap-ly-va-kien-nghi-hoan-thien-a176510.html) | từ 1/1/2026 |
-| S40 | Mỹ, [quy định COPPA sửa đổi](https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm) | 22/4/2025 |
+| S19 | Apple, [phí Apple Developer Program](https://developer.apple.com/help/account/membership/program-enrollment/) | 23/12/2026 |
+| S20 | Apple Ads, [100\$ tặng tài khoản mới](https://ads.apple.com/app-store/help/billing/0032-apple-ads-promo-credit) và [điều khoản](https://ads.apple.com/promo-terms) | 23/12/2026 |
+| S21 | Apple Ads, [cách tính tiền và đo](https://ads.apple.com/app-store) và [danh sách nước](https://ads.apple.com/app-store/countries-and-regions) | 23/12/2026 |
+| S22 | Apple, [link chiến dịch trong App Store Connect](https://developer.apple.com/help/app-store-connect-analytics/acquisition/campaign-links) | 23/12/2026 |
+| S23 | TikTok, [ngân sách tối thiểu](https://ads.tiktok.com/resources/help/article/budget?lang=en) | 23/12/2026 |
+| S24 | Meta, [yêu cầu với quảng cáo cài ứng dụng iPhone](https://developers.facebook.com/documentation/app-ads/SKAdNetwork-aem-and-limitations.md) và [mục tiêu lưu lượng truy cập](https://www.facebook.com/business/ads/ad-objectives/traffic) | 23/12/2026 |
+| S25 | Google Play, [phí 25\$](https://support.google.com/googleplay/android-developer/answer/6112435) và [12 người thử trong 14 ngày](https://support.google.com/googleplay/android-developer/answer/14151465) | 23/12/2026 |
+| S26 | Unity, [trình duyệt chạy được bản web](https://docs.unity.com/en-us/engine/6000.6/manual/platform-specific/webgl/intro/browsercompatibility); itch.io, [đăng game HTML5](https://itch.io/docs/creators/html5) | 23/12/2026 |
+| S27 | Google AdMob: [mức thanh toán](https://support.google.com/admob/answer/2772208), [chỗ không được đặt quảng cáo toàn màn hình](https://support.google.com/admob/answer/6201362), [quảng cáo và trẻ em](https://support.google.com/admob/answer/6223431) | 23/12/2026 |
+| S28 | AppTweak, [Apple Ads benchmarks 2026](https://www.apptweak.com/en/aso-blog/apple-ads-benchmarks) | Mỹ, 2025 |
+| S29 | Unity, [Mobile Growth and Monetization Report 2024](https://unity.com/resources/mobile-growth-monetization-report-2024) | báo cáo năm 2024 |
+| S30 | GameAnalytics, [2026 Mobile and PC Benchmarks](https://investgame.net/wp-content/uploads/2026/01/2026-01-27-2026-mobile-pc-benchmarks_compressed.pdf) | 2025 |
+| S31 | Apple, [mức 15% cho doanh nghiệp nhỏ](https://developer.apple.com/app-store/small-business-program/) và [mức chuẩn 30%](https://www.apple.com/newsroom/2020/11/apple-announces-app-store-small-business-program/) | 23/12/2026 |
+| S32 | Apple, [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), mục 1.3, 2.5.18, 3.1.1, 5.1.2, 5.1.4 | 23/12/2026 |
+| S33 | Apple, [quyền riêng tư và theo dõi](https://developer.apple.com/support/user-privacy-and-data-use/) | 23/12/2026 |
+| S34 | Apple, [bảng độ tuổi](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions) | 23/12/2026 |
+| S35 | Apple, [Game distribution on the App Store in Vietnam](https://developer.apple.com/news/?id=06h4gf33) | 4/2/2025 |
+| S36 | [Nghị định 147/2024/NĐ-CP](https://vanban.org/van-ban/nghi-dinh-147-2024-nd-cp-quan-ly-cung-cap-su-dung-dich-vu-internet-thong-tin), bản đã ghép sửa đổi của Nghị định 116/2026 và 237/2026, Điều 37, 52, 54 | bản hiện hành từ 1/7/2026 |
+| S37 | [Nghị định 342/2025/NĐ-CP](https://hethongphapluat.com/nghi-dinh-342-2025-nd-cp-huong-dan-luat-quang-cao), Điều 17 | từ 15/2/2026 |
+| S38 | [Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15](https://vanban.chinhphu.vn/?pageid=27160&docid=214590), Điều 24, đọc qua [bài phân tích của Tạp chí Luật sư Việt Nam](https://lsvn.vn/bao-ve-du-lieu-ca-nhan-cua-tre-em-theo-luat-bao-ve-du-lieu-ca-nhan-nam-2025-khoang-trong-phap-ly-va-kien-nghi-hoan-thien-a176510.html) | từ 1/1/2026 |
+| S39 | Mỹ, [quy định COPPA sửa đổi](https://www.govinfo.gov/content/pkg/FR-2025-04-22/html/2025-05904.htm) | 22/4/2025 |
 
 ## 6. Chữ dán vào báo cáo
 
@@ -406,7 +397,7 @@ Tất cả được mở lại ngày 23/12/2026.
 
 **4.3.3. Kế hoạch quảng cáo với ngân sách nhỏ**
 
-Trò chơi chưa có trên App Store nên nhóm chưa chạy quảng cáo. Phần này là kế hoạch, dựa trên số liệu tra ngày 23/12/2026. Nhóm xem mười trò chơi tương tự như Doodle Jump 2, Helix Jump, Cat Jump, Bubble Tea! rồi so sánh bảy thị trường.
+Trò chơi chưa có trên App Store nên nhóm chưa chạy quảng cáo. Phần này là kế hoạch cho giai đoạn sau, dựa trên số liệu tra ngày 23/12/2026. Nhóm xem mười trò chơi tương tự như Doodle Jump 2, Helix Jump, Cat Jump, Bubble Tea! rồi so sánh bảy thị trường.
 
 Bảng 4.3. So sánh thị trường quảng cáo trên iPhone [11], [12]
 
@@ -423,7 +414,7 @@ Bảng 4.3. So sánh thị trường quảng cáo trên iPhone [11], [12]
 - **Không có ngân sách:** nhóm chọn Việt Nam và tiếp cận trực tiếp sinh viên trong trường bằng buổi thi điểm, video TikTok và nhóm Zalo. Nhóm chưa chạy quảng cáo trả tiền ở Việt Nam vì trò chơi phải có giấy xác nhận phát hành, và giấy này chỉ cấp cho doanh nghiệp [13].
 - **Khoảng 100$:** nhóm chọn Philippines vì giá một lượt cài thấp thứ hai và trang cửa hàng tiếng Anh dùng được ngay. Số lượt cài dự kiến từ 100 ÷ 0,79 ≈ 127 đến 100 ÷ 0,32 ≈ 312.
 - **Chia tiền:** 40$ cho Apple Ads trong 4 ngày đầu, 20$ cho video trên Facebook và Instagram trong 4 ngày tiếp theo, 30$ cho kênh rẻ hơn, 10$ dự phòng. Nhóm dừng nếu giá một lượt cài vượt 1,58$ hoặc dưới 12,5% người chơi quay lại vào ngày hôm sau.
-- **Điều kiện:** trò chơi phải có trên App Store trước. Tài khoản Apple Developer giá 99$ một năm [14], gần bằng cả ngân sách. Apple Ads tặng 100$ cho tài khoản quảng cáo mới của ứng dụng đã phát hành [15], nên nhóm dự kiến dùng khoản này để chạy thử.
+- **Điều kiện:** trò chơi phải có trên App Store thì quảng cáo cài đặt mới chạy được. Việc này cần tài khoản Apple Developer, giá 99$ một năm [14], tính riêng ngoài 100$ tiền quảng cáo. Tài khoản Apple Ads mới được tặng 100$ để chạy thử [15].
 
 ### Phần 2
 
