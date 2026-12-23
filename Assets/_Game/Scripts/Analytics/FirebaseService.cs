@@ -3,6 +3,7 @@ using Firebase;
 using Firebase.Analytics;
 using Firebase.Crashlytics;
 using MeoShip.Core;
+using MeoShip.Online;
 using MeoShip.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -52,6 +53,8 @@ namespace MeoShip.Analytics
                     FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
                     ready = true;
                     Debug.Log("[Firebase] ready: " + app.Name);
+                    // The leaderboard uses the same Firebase project, but talks to it with its own web requests.
+                    LeaderboardService.UseFirebase(app.Options.ProjectId, app.Options.ApiKey);
                 }
                 catch (Exception e)
                 {
