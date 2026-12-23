@@ -2,7 +2,7 @@
 
 Kế hoạch cho phần "marketing sự kiện" trong tiêu chí chấm điểm. Game không phát hành lên App Store (xem [SCOPE.md](SCOPE.md)), nên mục tiêu là: nhiều bạn trong trường biết đến game, chơi thử trên máy của nhóm hoặc bản cài thử, và nhóm có số liệu thật để đưa vào báo cáo.
 
-Nội dung trang App Store và ảnh chụp: xem [ASO.md](ASO.md). Playtest: xem [PLAYTEST.md](PLAYTEST.md).
+Nội dung trang App Store và ảnh chụp: xem [ASO.md](ASO.md). Playtest: xem [PLAYTEST.md](PLAYTEST.md). Quảng cáo trả tiền khi có khoảng 100$ và cách game kiếm tiền: xem [BUSINESS.md](BUSINESS.md).
 
 ## Người chơi mục tiêu
 

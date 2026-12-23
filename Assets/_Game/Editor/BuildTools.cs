@@ -26,8 +26,45 @@ namespace MeoShip.EditorTools
                 PlayerSettings.iOS.appleDeveloperTeamID = args[i + 1];
                 PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             }
+            // App Store Connect refuses two uploads with the same number: tools/testflight.sh passes "-buildNumber N".
+            int n = System.Array.IndexOf(args, "-buildNumber");
+            if (n >= 0 && n + 1 < args.Length) PlayerSettings.iOS.buildNumber = args[n + 1];
             Build(BuildTarget.iOS, "Builds/iOS");
         }
+
+#if UNITY_IOS
+        /// <summary>
+        /// The game only uses HTTPS (Firebase), which is exempt from export rules.
+        /// Saying so in Info.plist stops App Store Connect from asking about encryption on every upload.
+        /// </summary>
+        [UnityEditor.Callbacks.PostProcessBuild]
+        public static void SetEncryptionFlag(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            string file = System.IO.Path.Combine(path, "Info.plist");
+            var plist = new UnityEditor.iOS.Xcode.PlistDocument();
+            plist.ReadFromFile(file);
+            plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            plist.WriteToFile(file);
+        }
+
+        /// <summary>
+        /// Unity links the Firebase packages to UnityFramework, so Xcode builds their privacy manifests
+        /// (Firebase_FirebaseCore.bundle and others) but leaves them out of the app. App Store Connect refuses
+        /// an app that has Firebase without them: this build phase copies them in.
+        /// </summary>
+        [UnityEditor.Callbacks.PostProcessBuild(1000)] // after the iOS Resolver has added the packages
+        public static void CopyPrivacyManifests(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            string file = UnityEditor.iOS.Xcode.PBXProject.GetPBXProjectPath(path);
+            var project = new UnityEditor.iOS.Xcode.PBXProject();
+            project.ReadFromFile(file);
+            project.AddShellScriptBuildPhase(project.GetUnityMainTargetGuid(), "Copy privacy manifests", "/bin/sh",
+                "cp -RL \"$BUILT_PRODUCTS_DIR\"/*_*.bundle \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/\"");
+            project.WriteToFile(file);
+        }
+#endif
 
         const string IconPath = "Assets/_Game/Icon/AppIcon.png";
 
