@@ -1,5 +1,6 @@
 using UnityEngine;
 using MeoShip.Core;
+using MeoShip.Online;
 using MeoShip.Player;
 
 namespace MeoShip.UI
@@ -7,11 +8,12 @@ namespace MeoShip.UI
     /// <summary>
     /// Computes the score: floor(highest height) * 10 + boba * 50.
     /// Raises GameEvents.ScoreChanged only when the value changes, and saves the best score
-    /// in PlayerPrefs ("best_score") at Game Over.
+    /// in PlayerPrefs ("best_score") at Game Over. The best score is also reported to the online leaderboard.
     /// </summary>
     public class ScoreManager : MonoBehaviour
     {
-        private const string BestKey = "best_score";
+        // The test bot keeps its own best score: the player's one goes to the online leaderboard.
+        private static readonly string BestKey = LaunchOptions.Current.BotPlays ? "best_score_bot" : "best_score";
         private const int PointsPerUnit = 10;
         private const int PointsPerBoba = 50;
 
@@ -74,9 +76,12 @@ namespace MeoShip.UI
                 Score = 0;
                 GameEvents.RaiseScoreChanged(Score);
             }
-            else if (state == GameState.GameOver)
+            else
             {
-                SaveBestIfBeaten();
+                if (state == GameState.GameOver) SaveBestIfBeaten();
+                // Only at the menu and at Game Over, so there is no network work during a run.
+                // At the menu this sends a best score from before the leaderboard existed, or one made offline.
+                LeaderboardService.ReportBest(BestScore);
             }
         }
 
