@@ -189,6 +189,28 @@ Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên
 **42. Vì sao phải đặt `Application.targetFrameRate = 60`?**
 Unity mặc định cho điện thoại chạy 30 FPS. Không đặt thì game trên iPhone chỉ được 30.
 
+### 3.8 Quảng cáo và kiếm tiền
+
+Bảng số liệu, công thức và nguồn: [BUSINESS.md](BUSINESS.md).
+
+**43. Không có tiền quảng cáo thì nhóm làm ở nước nào?**
+Việt Nam, bắt đầu từ trường mình. Nhóm tổ chức thi điểm, đăng TikTok và nhóm Zalo, cho chơi trên iPhone của nhóm. Không có tiền thì phải tới chỗ mình gặp được người chơi và nói cùng ngôn ngữ.
+
+**44. Có khoảng 100$ thì chạy ở nước nào? Sao không phải Việt Nam?**
+Philippines. Giá một lượt cài trên iPhone ở đó khoảng 0,32–0,79$, trang tiếng Anh dùng được ngay. Việt Nam rẻ hơn, nhưng luật không cho quảng cáo game khi chưa có giấy xác nhận phát hành, mà giấy này chỉ cấp cho doanh nghiệp.
+
+**45. 100$ được bao nhiêu người cài, tính thế nào?**
+Lấy 100 chia cho giá một lượt cài. Giá cao 0,79$ thì được 127 lượt, giá thấp 0,32$ thì được 312 lượt. Giá này của AppsFlyer, quý 3 năm 2026. Nhóm mới chạy lần đầu có thể phải trả đắt hơn.
+
+**46. Bây giờ chạy quảng cáo luôn được không?**
+Chưa. Game chưa có trên App Store nên người xem không có chỗ cài. Phải có tài khoản Apple 99$ một năm trước, gần bằng cả ngân sách. Khi game đã lên App Store thì Apple Ads tặng tài khoản mới 100$ để chạy thử.
+
+**47. Game kiếm tiền bằng cách nào?**
+Bốn cách: xem video để chơi tiếp hoặc nhân đôi số ly, quảng cáo toàn màn hình có giới hạn giữa các lượt, trả một lần 1,99$ để bỏ quảng cáo, và trang phục cho mèo. Không bao giờ chen vào lúc mèo đang nhảy hoặc đang chọn thẻ. Bản hiện tại chưa có phần nào trong số này.
+
+**48. 100$ đó có lấy lại được không?**
+Không. Theo mô hình của nhóm, 1.000 lượt cài thu khoảng 12$, còn mua 1.000 lượt cài ở Philippines tốn 320–790$. Nên 100$ là để đo xem người chơi có quay lại không. Số lượt cài mỗi tháng và tỉ lệ mua là giả định; giá quảng cáo và tỉ lệ quay lại có nguồn.
+
 ## 4. Câu hỏi khó
 
 **Thẻ Super Jump ghi "Bounce 10% higher", vậy có cao hơn đúng 10% không?**
