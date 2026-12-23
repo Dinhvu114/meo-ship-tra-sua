@@ -68,7 +68,7 @@ namespace MeoShip.EditorTools
 
         const string IconPath = "Assets/_Game/Icon/AppIcon.png";
 
-        /// <summary>Sets the app icon (concept A, rendered by ArtSource/export-icon.sh) as the default icon for every platform.</summary>
+        /// <summary>Sets the app icon (rendered by ArtSource/export-icon.sh) as the default icon for every platform.</summary>
         [MenuItem("MeoShip/Apply app icon")]
         public static void ApplyIcon()
         {
