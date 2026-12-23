@@ -5,9 +5,9 @@ File này trả lời hai câu thầy hỏi:
 1. Không có tiền, hoặc chỉ có khoảng 100$, thì quảng cáo game ở nước nào?
 2. Game kiếm tiền bằng cách nào, kịch bản ra sao?
 
-Đây là kế hoạch cho sau này. Phiên bản hiện tại **không có quảng cáo và không bán gì** (xem [SCOPE.md](SCOPE.md)).
+Đây là **kịch bản giả định** để nêu ý tưởng. Nhóm không chi tiền thật, và phiên bản hiện tại không có quảng cáo, không bán gì (xem [SCOPE.md](SCOPE.md)).
 
-Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tới bảng nguồn ở [mục 5](#5-nguồn). Chỗ ghi *giả định* là nhóm tự đặt, chưa có nguồn. "$" là đô la Mỹ.
+Cách đọc: số có mã như (S8) là số thật, tra ngày 23/12/2026, nguồn ở [mục 5](#5-nguồn). Chỗ ghi *giả định* là nhóm tự đặt, chưa có nguồn. "$" là đô la Mỹ.
 
 ## 1. Trả lời nhanh
 
@@ -93,9 +93,9 @@ Cách đọc: mọi số được tra ngày 23/12/2026. Mã như (S8) trỏ tớ
 - Người chơi dùng iPhone của nhóm, vì chưa ai tự cài được game.
 - Chỉ giới thiệu bài làm của sinh viên và mời chơi thử. Chưa mở link cài công khai ở Việt Nam khi chưa rõ giấy phép (mục 3.6).
 
-### 2.4. Kế hoạch 100$ ở Philippines
+### 2.4. Kịch bản chạy 100$ ở Philippines
 
-100$ ở đây chỉ là tiền quảng cáo. Kế hoạch này để làm sau, khi game đã có trên App Store (mục 2.5).
+100$ ở đây chỉ là tiền quảng cáo. Kịch bản giả sử game đã có trên App Store (mục 2.5).
 
 **Chia tiền theo kênh và ngày**
 
@@ -156,7 +156,7 @@ Hai kênh chạy khác ngày, nên nhìn ngày cài là biết người chơi đ
 
 **Game phải có trên App Store thì quảng cáo cài đặt mới có chỗ để dẫn tới. Việc đó cần tài khoản Apple Developer, giá 99$ một năm (S19), tính riêng ngoài 100$ tiền quảng cáo.** Hiện nhóm chỉ chuẩn bị gói TestFlight và không mở tài khoản này (xem [TESTFLIGHT.md](TESTFLIGHT.md)).
 
-Khi làm thật, cần đủ sáu việc:
+Nếu làm thật, cần đủ sáu việc:
 
 - [ ] Game được Apple duyệt và có trên App Store Philippines.
 - [ ] Trang cửa hàng tiếng Anh đủ chữ và ảnh (bản nháp đã có trong [ASO.md](ASO.md)).
@@ -232,7 +232,7 @@ Mia là nhân vật tưởng tượng: 19 tuổi, sinh viên ở Manila, dùng i
 
 Người như Mia rất hiếm. Trong mô hình trung bình ở mục 3.5, 1.000 người cài thì chỉ 1–2 người mua và khoảng 5 người còn chơi ở ngày 30. Một người chơi thường chỉ mang về chưa tới 1 cent.
 
-### 3.4. Lộ trình của nhóm
+### 3.4. Lộ trình giả định của nhóm
 
 | Giai đoạn | Làm gì | Điều kiện để sang bước sau |
 |---|---|---|
@@ -323,7 +323,7 @@ Tiền cũng về chậm: AdMob chỉ trả khi đủ 100$ (S27). Ở trường 
 
 Nhóm tự đọc văn bản, đây không phải tư vấn luật.
 
-| Chủ đề | Yêu cầu | Nhóm sẽ làm |
+| Chủ đề | Yêu cầu | Nếu làm thật, nhóm sẽ |
 |---|---|---|
 | Quyền theo dõi (hộp hỏi của iPhone) | Muốn theo dõi người dùng qua app của công ty khác thì phải hỏi. Không được thưởng để người chơi bấm đồng ý (S32, S33) | Chỉ dùng quảng cáo không cá nhân hóa, không theo dõi, nên không cần hộp hỏi. Tiền mỗi lượt xem có thể thấp hơn |
 | Độ tuổi | Game 4+ vẫn được có quảng cáo nhưng phải khai. Quảng cáo phải hợp độ tuổi và có nút đóng dễ thấy (S32, S34) | Khai lại bảng câu hỏi độ tuổi. Chỉ nhận quảng cáo mức phù hợp mọi lứa tuổi |
@@ -341,7 +341,7 @@ Nhóm không tìm thấy quy định phải xin giấy phép cho game thường 
 - Tiền từ 1.000 lượt xem là số tháng 9/2024. Tháng này có thể khác.
 - Không có số D1 riêng cho Philippines, nhóm dùng mức giữa của châu Á.
 - Bản web hoặc TestFlight mở cho mọi người ở Việt Nam cũng có thể bị coi là phát hành game trên mạng. Hỏi thầy hoặc người hiểu luật trước khi mở.
-- Nhóm chưa mở tài khoản quảng cáo và chưa chi đồng nào.
+- Nhóm không mở tài khoản quảng cáo và không chi đồng nào, nên chưa có gì được chạy thử.
 
 ## 5. Nguồn
 
@@ -395,9 +395,9 @@ Tất cả được mở lại ngày 23/12/2026.
 
 ### Phần 1
 
-**4.3.3. Kế hoạch quảng cáo với ngân sách nhỏ**
+**4.3.3. Kịch bản quảng cáo với ngân sách nhỏ**
 
-Trò chơi chưa có trên App Store nên nhóm chưa chạy quảng cáo. Phần này là kế hoạch cho giai đoạn sau, dựa trên số liệu tra ngày 23/12/2026. Nhóm xem mười trò chơi tương tự như Doodle Jump 2, Helix Jump, Cat Jump, Bubble Tea! rồi so sánh bảy thị trường.
+Phần này là kịch bản giả định để nêu ý tưởng, nhóm không chạy quảng cáo thật. Số liệu thị trường được tra ngày 23/12/2026. Nhóm xem mười trò chơi tương tự như Doodle Jump 2, Helix Jump, Cat Jump, Bubble Tea! rồi so sánh bảy thị trường.
 
 Bảng 4.3. So sánh thị trường quảng cáo trên iPhone [11], [12]
 
@@ -411,7 +411,7 @@ Bảng 4.3. So sánh thị trường quảng cáo trên iPhone [11], [12]
 | Nhật Bản | 60,3% | 1,31–3,24$ | 31–76 | Phải dịch, đắt |
 | Mỹ | 56,7% | 1,96–4,23$ | 24–51 | Đắt nhất |
 
-- **Không có ngân sách:** nhóm chọn Việt Nam và tiếp cận trực tiếp sinh viên trong trường bằng buổi thi điểm, video TikTok và nhóm Zalo. Nhóm chưa chạy quảng cáo trả tiền ở Việt Nam vì trò chơi phải có giấy xác nhận phát hành, và giấy này chỉ cấp cho doanh nghiệp [13].
+- **Không có ngân sách:** nhóm chọn Việt Nam và tiếp cận trực tiếp sinh viên trong trường bằng buổi thi điểm, video TikTok và nhóm Zalo. Kịch bản không có quảng cáo trả tiền ở Việt Nam vì trò chơi phải có giấy xác nhận phát hành, và giấy này chỉ cấp cho doanh nghiệp [13].
 - **Khoảng 100$:** nhóm chọn Philippines vì giá một lượt cài thấp thứ hai và trang cửa hàng tiếng Anh dùng được ngay. Số lượt cài dự kiến từ 100 ÷ 0,79 ≈ 127 đến 100 ÷ 0,32 ≈ 312.
 - **Chia tiền:** 40$ cho Apple Ads trong 4 ngày đầu, 20$ cho video trên Facebook và Instagram trong 4 ngày tiếp theo, 30$ cho kênh rẻ hơn, 10$ dự phòng. Nhóm dừng nếu giá một lượt cài vượt 1,58$ hoặc dưới 12,5% người chơi quay lại vào ngày hôm sau.
 - **Điều kiện:** trò chơi phải có trên App Store thì quảng cáo cài đặt mới chạy được. Việc này cần tài khoản Apple Developer, giá 99$ một năm [14], tính riêng ngoài 100$ tiền quảng cáo. Tài khoản Apple Ads mới được tặng 100$ để chạy thử [15].
@@ -420,14 +420,14 @@ Bảng 4.3. So sánh thị trường quảng cáo trên iPhone [11], [12]
 
 **4.3.4. Kịch bản kiếm tiền**
 
-Phiên bản hiện tại không có quảng cáo và không bán vật phẩm. Khi phát hành, nhóm dự kiến bốn cách kiếm tiền:
+Đây cũng là kịch bản giả định: phiên bản hiện tại không có quảng cáo và không bán vật phẩm. Nếu phát hành, nhóm chọn bốn cách kiếm tiền:
 
 - **Video có thưởng:** ở bảng Game Over, người chơi tự chọn xem video để chơi tiếp một lần hoặc nhân đôi số ly vừa nhặt.
 - **Quảng cáo toàn màn hình:** chỉ hiện giữa hai lượt, tối đa một lần sau mỗi 3 lượt.
 - **Bỏ quảng cáo:** mua một lần, giá 1,99$, ở Menu.
 - **Trang phục cho mèo:** đổi bằng số ly trà sữa đã nhặt.
 
-Quảng cáo không hiện khi mèo đang nhảy, khi người chơi chọn thẻ và trong ba lượt đầu tiên. Nhóm triển khai theo ba bước:
+Quảng cáo không hiện khi mèo đang nhảy, khi người chơi chọn thẻ và trong ba lượt đầu tiên. Nếu triển khai, nhóm đi theo ba bước:
 
 - **Tháng 1:** phát hành bản không quảng cáo, dùng 100$ để đo.
 - **Tháng 2:** thêm video có thưởng và trang phục, nếu từ 17,5% người chơi quay lại vào ngày hôm sau. Đây là mức giữa của trò chơi di động ở châu Á [16].
