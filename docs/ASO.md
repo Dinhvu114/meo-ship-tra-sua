@@ -102,7 +102,7 @@ Tác dụng thẻ lấy đúng theo `Assets/_Game/Scripts/Core/Upgrades.cs`. N�
 | Danh mục phụ 2 | Casual | Điều khiển một ngón, phong cách cozy |
 | Độ tuổi | **4+ (đã chốt)** | Nhóm muốn game hợp với trẻ từ 5 tuổi. Kẻ địch chỉ bị dẫm biến mất, không có máu hay cảnh đau, nên khi trả lời bảng câu hỏi App Store Connect chọn "None" cho mục bạo lực hoạt hình. Nếu Apple vẫn xếp 9+ thì cũng chấp nhận được |
 | Mua trong app / Quảng cáo | Không | Nằm ngoài phạm vi |
-| Thu thập dữ liệu | Có (Firebase Analytics, Crashlytics) | Phải khai báo trong App Privacy: dữ liệu chẩn đoán và dữ liệu sử dụng, không gắn với danh tính |
+| Thu thập dữ liệu | Có (Firebase Analytics, Crashlytics, bảng xếp hạng online) | Phải khai báo trong App Privacy: dữ liệu chẩn đoán và dữ liệu sử dụng, không gắn với danh tính. Bảng xếp hạng gửi thêm biệt danh, điểm cao nhất và một mã tài khoản ẩn danh; game nhắc người chơi không dùng tên thật |
 
 ## Kế hoạch ảnh chụp màn hình (5 ảnh, dọc 9:16)
 

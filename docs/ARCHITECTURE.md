@@ -172,3 +172,80 @@ sets the collider width instead of stretching the transform.
 Height zones (`GameArt.ZoneStarts`): street 0, rooftops at sunset 100, above the clouds 250, space 500.
 `ZoneBackground` attaches itself to the main camera on every scene load and fades into the next zone
 over the last 20 units before it.
+
+## Week 3: online leaderboard (`MeoShip.Online`)
+Players compare their **highest score**: one row per player with a nickname and a score. The menu has a trophy button
+that opens the list: the first 10 players, and the player's own row and rank even when it is below the first 10.
+Game Over shows the rank next to the best score.
+
+### Where the data is
+Cloud Firestore in the Firebase project that already exists (free Spark plan), collection `scores`:
+
+| Part | Value |
+|---|---|
+| Document id | Id of an anonymous Firebase account, made the first time the phone sends a score. Not a device id |
+| `name` | Nickname, 1–12 characters. Starts as "Mèo 4821" (random number), the player can change it |
+| `score` | Highest score, whole number 1–100,000 |
+
+On the phone, one JSON text in `PlayerPrefs` (`leaderboard_live`): nickname, the name and score the server already
+has, the last list, and the account (id and refresh token). `best_score` stays the only source of the player's score.
+
+**Who gets the real list:** only a person playing on an iPhone (`LaunchOptions.Leaderboard`). The Editor, the Mac build and the
+test bot, also when it runs on an iPhone, get a made-up list. The bot has its own best score (`best_score_bot`):
+if it shared `best_score`, its score would be sent the next time a person opens the game.
+
+### Code
+
+| File | Job |
+|---|---|
+| `Online/LeaderboardClient.cs` | The logic: what is unsent, send, load, status. No Unity objects, tested in edit mode |
+| `Online/Ranking.cs` | Merges the player's own score into the list and gives ranks (equal scores share a rank) |
+| `Online/Nickname.cs` | Cleans what was typed: letters, digits, space, `. _ -`, at most 12 characters |
+| `Online/ILeaderboardBackend.cs` | `Send` and `Load`: the only two things a server has to do |
+| `Online/FirestoreBackend.cs`, `FirestoreJson.cs`, `FirebaseAddress.cs` | The real server, with `UnityWebRequest` |
+| `Online/SampleBackend.cs` | A made-up list in memory for the Editor, the Mac build, the test bot and the tests |
+| `Online/LeaderboardService.cs` | One object that survives scene reloads and runs the requests as coroutines |
+| `Online/LaunchOptions.cs` | The words the game was started with (command line, or `MEOSHIP_ARGS` on an iPhone) and which list they lead to |
+| `UI/LeaderboardPanel.cs` | The screen, built with `UIFactory` |
+
+`Online/` is its own assembly (`MeoShip.Online.asmdef`) and does not know the game: test assemblies cannot reference
+Unity's default `Assembly-CSharp`. The game calls it from two places: `ScoreManager` reports the best score,
+`FirebaseService` hands over the project id and API key, which come from `GoogleService-Info.plist` and are not in the repo.
+
+### What happens when
+1. **Menu and Game Over:** `ScoreManager` calls `LeaderboardService.ReportBest(BestScore)`. If the server already has
+   that score, nothing is sent. So the best score from before this feature becomes the first entry by itself.
+2. **Send:** sign in (keep the token, renew it, or make an anonymous account) → `PATCH scores/<id>` → load the list again.
+3. **Load:** `runQuery` (10 rows, highest first) and `runAggregationQuery` (how many players have more points; rank = that + 1).
+   The server counts, so the phone never downloads the whole list. One load costs 11 of the 50,000 free reads per day.
+4. **No network:** the score stays on the phone. "Unsent" is just *what I have* ≠ *what the server has*, so the queue is
+   one number and survives closing the app. The next menu, Game Over or opening of the screen tries again. The screen
+   shows the last list with the new local score merged in, and says "Offline".
+5. **During a run** no request is started. One that is still running from Game Over waits in the background (10 s at most).
+
+### Why plain web requests and not the Firestore SDK
+
+| | Firestore SDK + Auth SDK | REST with `UnityWebRequest` (chosen) |
+|---|---|---|
+| Added to the repo | 2 packages, 71 + 59 MB (version 14.3.0, all platforms) | About 300 lines of our own code (`FirestoreBackend`, `FirestoreJson`, `FirebaseAddress`) |
+| Extra native code in the iPhone app | Firestore, gRPC, abseil, LevelDB, Auth, GTMSessionFetcher | None: `UnityWebRequest` is part of Unity |
+| Mac test build and Editor | Desktop support is a beta "not for publicly shipping code", and its libraries are not in our repo | Same code everywhere, so the test bot can check it |
+| Offline | Caches the list and queues writes, but the count for the rank never works offline | We write it: one number to send, one list to keep |
+| Live updates | Yes | No, the list loads when the screen opens. Enough for a high-score list |
+
+Also considered: **Realtime Database** cannot count on the server, so the rank would mean downloading every row above
+the player. **Game Center** needs App Store Connect and with it the paid Apple Developer Program; the team signs with a free Apple ID.
+
+### Security
+The repo is public, so assume that strangers call the database without the game. `firebase/firestore.rules` decides,
+not the game code: an account writes only its own row, the score only goes up, whole number 1–100,000, nickname 1–12 allowed characters,
+no other fields, no deletes, nothing else in the database is open. What the rules cannot see is *how* a score was made:
+somebody can still send a made-up score within the limit to their own row. Preventing that needs a server that replays the run.
+The team can remove a row, or block an account, in the Firebase console. On the free plan nobody can cause a bill:
+when the daily quota is used up, the list stops until the next day and the game shows the last one.
+
+### Tests
+- **Edit mode** (Window → General → Test Runner): ranking, merge, offline queue, nickname, JSON, who gets the real list.
+- **Rules:** `firebase/rules.test.mjs` against the Firebase emulator, see [firebase/README.md](../firebase/README.md).
+- **Bot:** `-leaderboardTest online|offline` presses through the screen. It uses the made-up list,
+  or the Firebase emulator with `-leaderboardEmulator`.

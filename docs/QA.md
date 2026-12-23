@@ -13,7 +13,7 @@ Nói bằng lời của mình, đừng học thuộc. Không biết thì nói kh
 | Mèo và điều khiển (`Player/`) | [Tên A] | B | C |
 | Bệ, camera, nền, hiệu ứng (`World/`) | [Tên B] | C | D |
 | Kẻ địch, thẻ nâng cấp (`Enemies/`, `Core/Upgrades.cs`) | [Tên C] | D | A |
-| Luồng game, giao diện, âm thanh, Firebase (`UI/`, `Audio/`, `Analytics/`) | [Tên D] | A | B |
+| Luồng game, giao diện, âm thanh, Firebase, bảng xếp hạng (`UI/`, `Audio/`, `Analytics/`, `Online/`) | [Tên D] | A | B |
 
 - **Trước buổi 1 (30 phút):** mỗi bạn đọc phần của mình và mở từng hàm được nhắc tới bên dưới.
 - **Buổi 1 (60 phút):** mỗi phần 15 phút. Người giải thích mở code và nói, người làm chính chỉ sửa khi sai.
@@ -43,9 +43,13 @@ Tất cả nằm trong `Assets/_Game/Scripts/`. Game chỉ có một scene là `
 | `UI/` | `GameManager.cs` | Trạng thái Menu, Playing, GameOver |
 | | `UIManager.cs` | Dựng và cập nhật mọi màn hình |
 | | `ScoreManager.cs` | Điểm và kỷ lục |
+| | `LeaderboardPanel.cs` | Màn hình bảng xếp hạng, đổi biệt danh |
+| `Online/` | `LeaderboardClient.cs` | Bảng xếp hạng: điểm nào chưa gửi, gửi, tải danh sách |
+| | `Ranking.cs`, `Nickname.cs` | Tính hạng, làm sạch biệt danh |
+| | `FirestoreBackend.cs` | Gọi máy chủ Firebase bằng `UnityWebRequest` |
 | `Audio/` | `AudioManager.cs` | Phát 6 tiếng và 1 bản nhạc |
 | `Analytics/` | `FirebaseService.cs` | Gửi số liệu và lỗi, chỉ trên iPhone |
-| `Debug/` | `AutoPilot.cs` | Bot tự chơi để kiểm thử |
+| `Debug/` | `AutoPilot.cs`, `LeaderboardBot.cs` | Bot tự chơi và tự bấm thử bảng xếp hạng |
 
 ## 3. Câu hỏi theo phần
 
@@ -188,6 +192,23 @@ Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên
 
 **42. Vì sao phải đặt `Application.targetFrameRate = 60`?**
 Unity mặc định cho điện thoại chạy 30 FPS. Không đặt thì game trên iPhone chỉ được 30.
+
+### 3.8 Bảng xếp hạng online
+
+**43. Bảng xếp hạng hoạt động thế nào?**
+Khi về Menu và khi Game Over, `ScoreManager` báo kỷ lục cho `LeaderboardService`. Máy chủ chưa có điểm đó thì `FirestoreBackend` gửi lên Cloud Firestore, mỗi người chơi một dòng gồm biệt danh và điểm. Lúc mở bảng, game tải 10 dòng cao nhất và hỏi máy chủ có bao nhiêu người cao điểm hơn mình. Hạng = số đó + 1.
+
+**44. Không có mạng thì sao?**
+Game chơi như thường, vì trong lượt chơi không bắt đầu yêu cầu mạng nào. Điện thoại nhớ điểm mà máy chủ đã có (`sentScore`). Kỷ lục cao hơn số đó nghĩa là còn điểm chưa gửi, và lần về Menu, Game Over hoặc mở bảng sau đó sẽ gửi lại. Chỉ cần nhớ một số, vì chỉ điểm cao nhất có ý nghĩa. Bảng vẫn hiện danh sách tải lần cuối, có ghép sẵn điểm mới của mình (`Ranking`).
+
+**45. Repo công khai, người lạ gửi điểm giả thì sao?**
+Không tin code trong game, vì người lạ có thể gọi thẳng máy chủ. Luật nằm trên máy chủ (`firebase/firestore.rules`): mỗi tài khoản chỉ ghi được dòng của mình, điểm chỉ tăng, là số nguyên từ 1 đến 100.000, biệt danh 1–12 ký tự, không ai xóa được. Luật không biết điểm có phải chơi thật hay không, nên vẫn có thể có điểm bịa trong giới hạn. Muốn chặn hẳn phải có máy chủ chấm lại cả lượt chơi. Nhóm xóa được dòng sai trong Firebase Console.
+
+**46. Vì sao gọi REST mà không dùng Firestore SDK hay Game Center?**
+SDK thêm nhiều thư viện native (gRPC, abseil, LevelDB) vào app, trong khi game chỉ cần gửi một dòng và tải mười dòng. `UnityWebRequest` có sẵn trong Unity, và chạy giống nhau trên iPhone, Mac và trong Unity nên bot kiểm thử được. Đổi lại nhóm phải tự viết phần chờ gửi khi mất mạng. Game Center phải cài trong App Store Connect, cần tài khoản Apple Developer trả phí.
+
+**47. Người chơi có phải đăng nhập không? Game gửi những gì?**
+Không phải đăng nhập. Lần đầu gửi điểm, game tự tạo một tài khoản ẩn danh của Firebase, tức là một mã ngẫu nhiên. Game chỉ gửi biệt danh và điểm, không gửi tên thật, email hay mã máy. Xóa app rồi cài lại thì thành người chơi mới, dòng cũ vẫn còn trên bảng.
 
 ## 4. Câu hỏi khó
 
