@@ -115,7 +115,10 @@ function tubeHouse({ x, w, top, ground, wall, roof, tank, floors }, tone) {
       s += rect(x + 3, y + 3, w - 8, 1.6, tone('#8a969a')) + rect(x + 3, y + FLOOR * 0.35, w - 8, 1.4, tone('#8a969a'));
     }
     if (floor.ac) s += airConditioner(x + floor.ac[0], y + floor.ac[1], tone);
-    if (floor.sign) s += verticalSign(x + floor.sign[0], y + floor.sign[1], ...floor.sign.slice(2), tone);
+  });
+  // Signs last: a long one hangs over the ledge of the floor below.
+  floors.forEach((floor, i) => {
+    if (floor.sign) s += verticalSign(x + floor.sign[0], top + 8 + i * FLOOR + floor.sign[1], ...floor.sign.slice(2), tone);
   });
   return s;
 }
