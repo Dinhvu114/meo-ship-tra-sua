@@ -193,21 +193,43 @@ Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên
 **42. Vì sao phải đặt `Application.targetFrameRate = 60`?**
 Unity mặc định cho điện thoại chạy 30 FPS. Không đặt thì game trên iPhone chỉ được 30.
 
-### 3.8 Bảng xếp hạng online
+### 3.8 Quảng cáo và kiếm tiền
 
-**43. Bảng xếp hạng hoạt động thế nào?**
+Bảng số liệu, công thức và nguồn: [BUSINESS.md](BUSINESS.md).
+
+**43. Không có tiền quảng cáo thì nhóm làm ở nước nào?**
+Việt Nam, bắt đầu từ trường mình. Nhóm sẽ tổ chức thi điểm, đăng TikTok và nhóm Zalo, cho chơi trên iPhone của nhóm. Không có tiền thì phải tới chỗ mình gặp được người chơi và nói cùng ngôn ngữ.
+
+**44. Có khoảng 100$ thì chạy ở nước nào? Sao không phải Việt Nam?**
+Philippines. Giá một lượt cài trên iPhone ở đó khoảng 0,32–0,79$, trang tiếng Anh dùng được ngay. Việt Nam rẻ hơn, nhưng luật không cho quảng cáo game khi chưa có giấy xác nhận phát hành, mà giấy này chỉ cấp cho doanh nghiệp.
+
+**45. 100$ được bao nhiêu người cài, tính thế nào?**
+Lấy 100 chia cho giá một lượt cài. Giá cao 0,79$ thì được 127 lượt, giá thấp 0,32$ thì được 312 lượt. Giá này của AppsFlyer, quý 3 năm 2026. Nhóm mới chạy lần đầu có thể phải trả đắt hơn.
+
+**46. Bây giờ chạy quảng cáo luôn được không?**
+Chưa. Game phải có trên App Store thì người xem quảng cáo mới có chỗ cài. Việc đó cần tài khoản Apple Developer, 99$ một năm, tính riêng ngoài 100$ tiền quảng cáo. Hiện nhóm chỉ chuẩn bị gói TestFlight, nên đây là kế hoạch cho sau này.
+
+**47. Game kiếm tiền bằng cách nào?**
+Bốn cách: xem video để chơi tiếp hoặc nhân đôi số ly, quảng cáo toàn màn hình có giới hạn giữa các lượt, trả một lần 1,99$ để bỏ quảng cáo, và trang phục cho mèo. Không bao giờ chen vào lúc mèo đang nhảy hoặc đang chọn thẻ. Bản hiện tại chưa có phần nào trong số này.
+
+**48. 100$ đó có lấy lại được không?**
+Không. Theo mô hình của nhóm, 1.000 lượt cài thu khoảng 12$, còn mua 1.000 lượt cài ở Philippines tốn 320–790$. Nên 100$ là để đo xem người chơi có quay lại không. Số lượt cài mỗi tháng và tỉ lệ mua là giả định; giá quảng cáo và tỉ lệ quay lại có nguồn.
+
+### 3.9 Bảng xếp hạng online
+
+**49. Bảng xếp hạng hoạt động thế nào?**
 Khi về Menu và khi Game Over, `ScoreManager` báo kỷ lục cho `LeaderboardService`. Máy chủ chưa có điểm đó thì `FirestoreBackend` gửi lên Cloud Firestore, mỗi người chơi một dòng gồm biệt danh và điểm. Lúc mở bảng, game tải 10 dòng cao nhất và hỏi máy chủ có bao nhiêu người cao điểm hơn mình. Hạng = số đó + 1.
 
-**44. Không có mạng thì sao?**
+**50. Không có mạng thì sao?**
 Game chơi như thường, vì trong lượt chơi không bắt đầu yêu cầu mạng nào. Điện thoại nhớ điểm mà máy chủ đã có (`sentScore`). Kỷ lục cao hơn số đó nghĩa là còn điểm chưa gửi, và lần về Menu, Game Over hoặc mở bảng sau đó sẽ gửi lại. Chỉ cần nhớ một số, vì chỉ điểm cao nhất có ý nghĩa. Bảng vẫn hiện danh sách tải lần cuối, có ghép sẵn điểm mới của mình (`Ranking`).
 
-**45. Repo công khai, người lạ gửi điểm giả thì sao?**
+**51. Repo công khai, người lạ gửi điểm giả thì sao?**
 Không tin code trong game, vì người lạ có thể gọi thẳng máy chủ. Luật nằm trên máy chủ (`firebase/firestore.rules`): mỗi tài khoản chỉ ghi được dòng của mình, điểm chỉ tăng, là số nguyên từ 1 đến 100.000, biệt danh 1–12 ký tự, không ai xóa được. Luật không biết điểm có phải chơi thật hay không, nên vẫn có thể có điểm bịa trong giới hạn. Muốn chặn hẳn phải có máy chủ chấm lại cả lượt chơi. Nhóm xóa được dòng sai trong Firebase Console.
 
-**46. Vì sao gọi REST mà không dùng Firestore SDK hay Game Center?**
+**52. Vì sao gọi REST mà không dùng Firestore SDK hay Game Center?**
 SDK thêm nhiều thư viện native (gRPC, abseil, LevelDB) vào app, trong khi game chỉ cần gửi một dòng và tải mười dòng. `UnityWebRequest` có sẵn trong Unity, và chạy giống nhau trên iPhone, Mac và trong Unity nên bot kiểm thử được. Đổi lại nhóm phải tự viết phần chờ gửi khi mất mạng. Game Center phải cài trong App Store Connect, cần tài khoản Apple Developer trả phí.
 
-**47. Người chơi có phải đăng nhập không? Game gửi những gì?**
+**53. Người chơi có phải đăng nhập không? Game gửi những gì?**
 Không phải đăng nhập. Lần đầu gửi điểm, game tự tạo một tài khoản ẩn danh của Firebase, tức là một mã ngẫu nhiên. Game chỉ gửi biệt danh và điểm, không gửi tên thật, email hay mã máy. Xóa app rồi cài lại thì thành người chơi mới, dòng cũ vẫn còn trên bảng.
 
 ## 4. Câu hỏi khó

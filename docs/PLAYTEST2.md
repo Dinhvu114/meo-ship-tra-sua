@@ -53,7 +53,7 @@ Lần chạy đầu tiên trên iPhone bị bỏ: giữa lúc đo có người �
 - [ ] Nút loa tắt và bật được cả tiếng lẫn nhạc.
 - [ ] Đang chơi, về màn hình chính rồi mở lại game: không bị chết oan, không mất tiếng.
 - [ ] Chơi và bấm Retry 10 lần liên tiếp: không giật dần, không crash.
-- [ ] Mở Firebase sau vài giờ: có `game_start`, `game_over`, `upgrade_picked`.
+- [x] Mở Firebase sau vài giờ: có `game_start`, `game_over`, `upgrade_picked` (xem ngày 23/12/2026: đủ cả ba, gửi từ iPhone 13; Crashlytics chưa có crash nào).
 
 ## Phần B. Mời người chơi
 
