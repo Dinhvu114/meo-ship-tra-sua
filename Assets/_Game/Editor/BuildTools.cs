@@ -26,8 +26,28 @@ namespace MeoShip.EditorTools
                 PlayerSettings.iOS.appleDeveloperTeamID = args[i + 1];
                 PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             }
+            // App Store Connect refuses two uploads with the same number: tools/testflight.sh passes "-buildNumber N".
+            int n = System.Array.IndexOf(args, "-buildNumber");
+            if (n >= 0 && n + 1 < args.Length) PlayerSettings.iOS.buildNumber = args[n + 1];
             Build(BuildTarget.iOS, "Builds/iOS");
         }
+
+#if UNITY_IOS
+        /// <summary>
+        /// The game only uses HTTPS (Firebase), which is exempt from export rules.
+        /// Saying so in Info.plist stops App Store Connect from asking about encryption on every upload.
+        /// </summary>
+        [UnityEditor.Callbacks.PostProcessBuild]
+        public static void SetEncryptionFlag(BuildTarget target, string path)
+        {
+            if (target != BuildTarget.iOS) return;
+            string file = System.IO.Path.Combine(path, "Info.plist");
+            var plist = new UnityEditor.iOS.Xcode.PlistDocument();
+            plist.ReadFromFile(file);
+            plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
+            plist.WriteToFile(file);
+        }
+#endif
 
         const string IconPath = "Assets/_Game/Icon/AppIcon.png";
 
