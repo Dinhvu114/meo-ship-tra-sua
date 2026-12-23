@@ -34,6 +34,16 @@ Builds/Mac/MeoShip.app/Contents/MacOS/Catship -leaderboardEmulator
 Changing `firestore.rules` in Git changes nothing online. After the pull request is merged:
 [Firebase console](https://console.firebase.google.com/) → **Catship** → **Firestore** → **Rules** → paste the file → **Publish**.
 
+## Settings in the Firebase console
+
+Set by hand on 2026-12-23. Git does not know about them, so update this table when one of them changes.
+
+| Where | Setting |
+|---|---|
+| **Firestore** | One database, `(default)`, Standard edition, in `asia-southeast1` (Singapore; the location cannot be changed later). No backups: they need the paid plan |
+| **Firestore** → **Rules** | The content of `firestore.rules` |
+| **Authentication** → **Sign-in method** | Only **Anonymous** is on. Keep its **automatic clean-up off**: it deletes accounts older than 30 days, and a player whose account is gone gets a second row |
+
 ## Remove a row or block a player
 
 - Bad nickname or impossible score: **Firestore** → **Data** → `scores` → the document → **Delete document**.
