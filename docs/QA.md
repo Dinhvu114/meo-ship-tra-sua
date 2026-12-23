@@ -181,10 +181,10 @@ Ba sự kiện: `game_start`, `game_over` (điểm, độ cao, số ly, số gi�
 ### 3.7 Kiểm thử và hiệu năng
 
 **40. Nhóm kiểm thử thế nào ngoài chơi tay?**
-Bot `AutoPilot` tự chơi, tự chọn thẻ, tự chơi lại, rồi ghi ra số lỗi, FPS, bộ nhớ, bề rộng bệ và kết quả thử hai ngón tay. Chạy bằng tham số `-autoplay`, xem mục "Test bot" trong [README](../README.md#test-bot-mac).
+Bot `AutoPilot` tự chơi, tự chọn thẻ, tự chơi lại, rồi ghi ra số lỗi, FPS, bộ nhớ, bề rộng bệ và kết quả thử hai ngón tay. Trên Mac chạy bằng tham số `-autoplay` (xem mục "Test bot" trong [README](../README.md#test-bot-mac)), trên iPhone truyền qua biến môi trường `MEOSHIP_ARGS` (xem [PLAYTEST2.md](PLAYTEST2.md)).
 
 **41. Game chạy bao nhiêu FPS?**
-Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên 3.391 khung chậm hơn 30 FPS, bộ nhớ 142 → 165 MB. Trên iPhone 13: [điền sau khi đo, xem [PLAYTEST2.md](PLAYTEST2.md)].
+Trên máy Mac, bản release, bot chơi 62 giây: trung bình 59,8 FPS, 2 trên 3.391 khung chậm hơn 30 FPS, bộ nhớ 142 → 165 MB. Trên iPhone 13: trung bình 59,7 FPS, 5 trên 3.400 khung chậm hơn 30 FPS, khung lâu nhất 84 ms, bộ nhớ 77 → 103 MB, 0 lỗi. Bảng đầy đủ ở [PLAYTEST2.md](PLAYTEST2.md).
 
 **42. Vì sao phải đặt `Application.targetFrameRate = 60`?**
 Unity mặc định cho điện thoại chạy 30 FPS. Không đặt thì game trên iPhone chỉ được 30.
