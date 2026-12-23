@@ -194,7 +194,7 @@ Unity mặc định cho điện thoại chạy 30 FPS. Không đặt thì game t
 Bảng số liệu, công thức và nguồn: [BUSINESS.md](BUSINESS.md).
 
 **43. Không có tiền quảng cáo thì nhóm làm ở nước nào?**
-Việt Nam, bắt đầu từ trường mình. Nhóm tổ chức thi điểm, đăng TikTok và nhóm Zalo, cho chơi trên iPhone của nhóm. Không có tiền thì phải tới chỗ mình gặp được người chơi và nói cùng ngôn ngữ.
+Việt Nam, bắt đầu từ trường mình. Nhóm sẽ tổ chức thi điểm, đăng TikTok và nhóm Zalo, cho chơi trên iPhone của nhóm. Không có tiền thì phải tới chỗ mình gặp được người chơi và nói cùng ngôn ngữ.
 
 **44. Có khoảng 100$ thì chạy ở nước nào? Sao không phải Việt Nam?**
 Philippines. Giá một lượt cài trên iPhone ở đó khoảng 0,32–0,79$, trang tiếng Anh dùng được ngay. Việt Nam rẻ hơn, nhưng luật không cho quảng cáo game khi chưa có giấy xác nhận phát hành, mà giấy này chỉ cấp cho doanh nghiệp.
@@ -203,7 +203,7 @@ Philippines. Giá một lượt cài trên iPhone ở đó khoảng 0,32–0,79$
 Lấy 100 chia cho giá một lượt cài. Giá cao 0,79$ thì được 127 lượt, giá thấp 0,32$ thì được 312 lượt. Giá này của AppsFlyer, quý 3 năm 2026. Nhóm mới chạy lần đầu có thể phải trả đắt hơn.
 
 **46. Bây giờ chạy quảng cáo luôn được không?**
-Chưa. Game chưa có trên App Store nên người xem không có chỗ cài. Phải có tài khoản Apple 99$ một năm trước, gần bằng cả ngân sách. Khi game đã lên App Store thì Apple Ads tặng tài khoản mới 100$ để chạy thử.
+Chưa. Game phải có trên App Store thì người xem quảng cáo mới có chỗ cài. Việc đó cần tài khoản Apple Developer, 99$ một năm, tính riêng ngoài 100$ tiền quảng cáo. Hiện nhóm chỉ chuẩn bị gói TestFlight, nên đây là kế hoạch cho sau này.
 
 **47. Game kiếm tiền bằng cách nào?**
 Bốn cách: xem video để chơi tiếp hoặc nhân đôi số ly, quảng cáo toàn màn hình có giới hạn giữa các lượt, trả một lần 1,99$ để bỏ quảng cáo, và trang phục cho mèo. Không bao giờ chen vào lúc mèo đang nhảy hoặc đang chọn thẻ. Bản hiện tại chưa có phần nào trong số này.
