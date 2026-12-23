@@ -240,7 +240,7 @@ namespace MeoShip.UI
             else
             {
                 nameHint.text = "Type at least one letter or digit.";
-                nameHint.color = Pink;
+                nameHint.color = Brown;
             }
         }
 
@@ -275,7 +275,6 @@ namespace MeoShip.UI
             if (medal) row.Medal.color = Medals[line.rank - 1];
             row.Rank.text = line.rank > 0 ? line.rank.ToString() : "-";
             row.Name.text = line.name;
-            row.Name.color = row.Score.color = line.isMe ? Pink : Brown;
             row.Score.text = line.score.ToString();
         }
 
