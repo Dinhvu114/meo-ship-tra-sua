@@ -34,7 +34,7 @@ Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Cứ leo đượ
 | Chim | Bay ngang đuổi theo mèo |
 | Dẫm địch | Đáp lên đầu địch từ trên xuống thì địch chết và mèo nảy lên |
 | Ly trà sữa | Cộng điểm thưởng |
-| Điểm | Độ cao lớn nhất + điểm thưởng. Kỷ lục được lưu trên máy |
+| Điểm | Độ cao lớn nhất + điểm thưởng. Kỷ lục được lưu trên máy và gửi lên bảng xếp hạng online |
 
 ## Trong phạm vi
 
@@ -60,13 +60,14 @@ Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Cứ leo đượ
 ### Tuần 3: làm game ổn định và thuyết trình
 - Playtest lần 2 và sửa lỗi
 - Hiệu năng và độ ổn định (mục tiêu: không crash, không treo)
+- **Bảng xếp hạng online** (yêu cầu của thầy): so điểm cao nhất giữa các người chơi, mỗi người một dòng gồm biệt danh và điểm. Không có mạng vẫn chơi bình thường
 - Báo cáo cuối kỳ, slide, tập vấn đáp
 
 ## Ngoài phạm vi
 
 - Phát hành lên App Store hoặc có người chơi thật
 - Bản Android
-- Chơi nhiều người, bảng xếp hạng online, tài khoản
+- Chơi nhiều người, tài khoản có mật khẩu (bảng xếp hạng chỉ dùng tài khoản ẩn danh tự tạo)
 - Mua trong game và quảng cáo: chỉ có kịch bản giả định trong [BUSINESS.md](BUSINESS.md), không làm trong game
 - Chế độ cốt truyện hoặc màn chơi thiết kế tay (màn chơi vô tận và tự sinh)
 - Thêm loại địch ngoài chó và chim
