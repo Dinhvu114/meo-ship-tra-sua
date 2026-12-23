@@ -1,5 +1,5 @@
 #!/bin/bash
-# Renders the chosen app icon (concept A in docs/aso/icon-concepts.html) to a 1024x1024 PNG.
+# Renders the app icon (ArtSource/art/icon.js) to a 1024x1024 PNG.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

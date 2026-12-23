@@ -3,7 +3,7 @@
 Bản nháp nội dung trang App Store cho phần ASO của môn học. Phát hành thật lên App Store nằm ngoài phạm vi (xem [SCOPE.md](SCOPE.md)), nên đây chỉ là bản mẫu để chấm điểm và dùng cho poster, bài đăng.
 
 - Ảnh App Store: [aso/screenshots/](aso/screenshots/) (xem mục Kế hoạch ảnh chụp màn hình).
-- Icon: đã chọn mẫu A trong [aso/icon-concepts.html](aso/icon-concepts.html); bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`.
+- Icon: đã chọn mẫu 1 trong [aso/icon-concepts.html](aso/icon-concepts.html); bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`.
 - Giới hạn ký tự theo App Store Connect. Số ký tự ghi trong ngoặc đã đếm sẵn (tính cả dấu tiếng Việt và khoảng trắng).
 
 ## Tên app (tối đa 30 ký tự)
@@ -125,6 +125,6 @@ Mỗi ảnh có một dòng chữ lớn phía trên, nền màu pastel cùng tô
 ## Việc nhóm cần chốt
 
 - [x] Tên app: **Catship**
-- [x] Icon: **mẫu A** (mèo nảy lên trời). Bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`, đã gắn vào game
+- [x] Icon: **mẫu 1** (mặt mèo cận cảnh, cầm ly trà sữa). Bản 1024 px ở `Assets/_Game/Icon/AppIcon.png`, đã gắn vào game
 - [x] Độ tuổi: **4+**
 - [ ] Rà lại mô tả nếu thẻ được chỉnh sau này
