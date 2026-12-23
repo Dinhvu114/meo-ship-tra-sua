@@ -231,6 +231,10 @@ namespace MeoShip.UI
             UIFactory.Place((RectTransform)mute.transform, new Vector2(1f, 1f), new Vector2(-40f, -50f), new Vector2(150f, 150f));
             muteIcon = UIFactory.CreateImage(mute.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
             UIFactory.Place(muteIcon.rectTransform, center, Vector2.zero, new Vector2(96f, 96f));
+
+            // Round leaderboard button (top-left)
+            Button board = LeaderboardPanel.CreateOpenButton(safe);
+            UIFactory.Place((RectTransform)board.transform, new Vector2(0f, 1f), new Vector2(40f, -50f), new Vector2(150f, 150f));
         }
 
         /// <summary>
@@ -330,6 +334,8 @@ namespace MeoShip.UI
             UIFactory.Place(bestLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(50f, 2f), new Vector2(300f, 100f));
             goBestText = UIFactory.CreateText(rowRoot, "Value", "0", 56, Brown, TextAnchor.MiddleRight);
             UIFactory.Place(goBestText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-50f, 2f), new Vector2(300f, 100f));
+            Text rank = LeaderboardPanel.CreateRankLine(rowRoot); // "Rank #12", filled in by the online leaderboard
+            UIFactory.Place(rank.rectTransform, center, new Vector2(0f, 2f), new Vector2(260f, 100f));
 
             Button retry = UIFactory.CreatePillButton(c, "RetryButton", "Retry", new Vector2(640f, 170f), Pink, 80, OnRetryClicked, GameArt.Get("ui_retry"));
             UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -240f), new Vector2(640f, 170f));
