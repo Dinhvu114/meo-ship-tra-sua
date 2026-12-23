@@ -9,7 +9,7 @@ Nằm trong `Builds/TestFlight/` (thư mục này không đưa lên GitHub):
 | File | Dùng để làm gì |
 |---|---|
 | `Catship.xcarchive` | Bản đóng gói của Xcode, kèm file dSYM để đọc báo cáo crash. Khi có tài khoản trả phí, đây là file được tải lên TestFlight |
-| `Catship-1.ipa` | App đã ký, cài được lên iPhone đã đăng ký với nhóm |
+| `Catship-2.ipa` | App đã ký, cài được lên iPhone đã đăng ký với nhóm |
 
 File `.ipa` có tên tài khoản ký và mã máy iPhone của nhóm. Chỉ gửi riêng cho thầy, không đăng công khai.
 
@@ -18,11 +18,11 @@ File `.ipa` có tên tài khoản ký và mã máy iPhone của nhóm. Chỉ g�
 Cần: máy Mac có Xcode đã đăng nhập Apple ID (miễn phí cũng được), và file `Assets/GoogleService-Info.plist` (xem README). Đóng Unity rồi chạy:
 
 ```bash
-tools/testflight.sh TEAM_ID 1
+tools/testflight.sh TEAM_ID 2
 ```
 
 - `TEAM_ID`: 10 ký tự sau `OU=` khi chạy lệnh dưới. Không đưa mã này lên GitHub.
-- `1`: số build. Mỗi lần tạo gói mới thì tăng lên 2, 3, 4…
+- `2`: số build. Mỗi lần tạo gói mới thì tăng lên 3, 4, 5…
 
 ```bash
 security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
@@ -32,7 +32,7 @@ Mất khoảng 3 phút. Sau khi game đổi giao diện hoặc thêm tính năng
 
 ## Gói đã đạt điều kiện của Apple chưa
 
-Kiểm ngày 23/12/2026 trên gói của phiên bản 1.0, số build 1:
+Kiểm ngày 23/12/2026 trên gói của phiên bản 1.0, số build 2 (bản có giao diện mới và bảng xếp hạng):
 
 | Điều kiện | Trong gói | Đạt |
 |---|---|---|
@@ -51,7 +51,7 @@ Chưa kiểm được: bước quét của App Store Connect, vì bước đó c
 
 1. Cần tài khoản **Apple Developer Program**, 99 USD một năm, hoặc được một team đã có tài khoản thêm vào.
 2. Trong [App Store Connect](https://appstoreconnect.apple.com) → **Apps → + → New App**: nền tảng iOS, tên `Catship`, bundle ID `com.cmcgameteam.meoshiptrasua`.
-3. Chạy `tools/testflight.sh TEAM_ID 2 --upload` với Team ID của tài khoản trả phí.
+3. Chạy `tools/testflight.sh TEAM_ID 3 --upload` với Team ID của tài khoản trả phí.
 4. **Catship → TestFlight**: điền Test Information bên dưới rồi mời người thử. Nhóm nội bộ (tối đa 100 người) dùng được ngay. Nhóm bên ngoài (tối đa 10.000 người) phải đợi Apple duyệt bản đầu tiên. Mỗi bản dùng được 90 ngày.
 
 ## Nội dung điền sẵn cho mục Test Information
