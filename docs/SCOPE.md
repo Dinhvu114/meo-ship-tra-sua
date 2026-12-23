@@ -68,7 +68,7 @@ Chỉ cần lái trái/phải, mỗi lượt chơi 1–2 phút. Cứ leo đượ
 - Phát hành lên App Store hoặc có người chơi thật
 - Bản Android
 - Chơi nhiều người, tài khoản có mật khẩu (bảng xếp hạng chỉ dùng tài khoản ẩn danh tự tạo)
-- Mua trong game và quảng cáo: đã có kế hoạch trong [BUSINESS.md](BUSINESS.md), nhưng không làm trong phiên bản này
+- Mua trong game và quảng cáo: chỉ có kịch bản giả định trong [BUSINESS.md](BUSINESS.md), không làm trong game
 - Chế độ cốt truyện hoặc màn chơi thiết kế tay (màn chơi vô tận và tự sinh)
 - Thêm loại địch ngoài chó và chim
 
