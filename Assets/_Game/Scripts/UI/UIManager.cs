@@ -189,9 +189,9 @@ namespace MeoShip.UI
 
             // 44 points: the smallest size that is easy to tap. High enough to stay clear of the sign, low enough for the notch.
             Button board = LeaderboardPanel.CreateOpenButton(shop);
-            PhoneStage.Put((RectTransform)board.transform, 20f, 58f, 44f, 44f);
+            PhoneStage.Put((RectTransform)board.transform, 20f, 54f, 44f, 44f);
             Button mute = UIFactory.CreatePillButton(shop, "MuteButton", "", Vector2.zero, UIFactory.Cream, 70, OnMuteClicked);
-            PhoneStage.Put((RectTransform)mute.transform, 326f, 58f, 44f, 44f);
+            PhoneStage.Put((RectTransform)mute.transform, 326f, 54f, 44f, 44f);
             muteIcon = UIFactory.CreateImage(mute.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
             UIFactory.Place(muteIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
         }
