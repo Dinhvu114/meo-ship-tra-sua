@@ -21,26 +21,29 @@ File này chỉ ghi phần khác: đã đổi gì, đo gì trên iPhone, và b�
 ## Phần A. Đo trên iPhone (khoảng 10 phút, làm trước khi mời người chơi)
 
 1. Cài bản mới nhất trên `main` lên iPhone (README, mục "Run on your iPhone"). Trong Xcode mở **Product → Scheme → Edit Scheme → Run → Info** và kiểm tra Build Configuration là **ReleaseForRunning** (mặc định). Bản Debug chạy chậm hơn nên số đo sẽ sai.
-2. Cũng trong Edit Scheme, mở tab **Arguments**, thêm vào "Arguments Passed On Launch" dòng này:
+2. Cắm cáp, mở khóa iPhone, chạy lệnh này trong Terminal (thay `TEN_IPHONE` bằng tên máy, xem bằng `xcrun devicectl list devices`):
 
+   ```bash
+   xcrun devicectl device process launch --device "TEN_IPHONE" --terminate-existing --console -e '{"MEOSHIP_ARGS":"-autoplay -autoplaySeconds 62 -touchTest"}' com.cmcgameteam.meoshiptrasua
    ```
-   -autoplay -autoplaySeconds 60 -touchTest
-   ```
 
-3. Bấm Run. Bot tự chơi khoảng 1 phút. Trong ô log của Xcode, tìm các dòng bắt đầu bằng `[AutoPilot]`.
-4. Chép số vào bảng, làm 3 lần. Sau đó **bỏ dòng tham số**, Run lại một lần để cài bản cho người thật chơi.
+   Hoặc trong Edit Scheme, tab **Arguments**, thêm biến môi trường (Environment Variables) `MEOSHIP_ARGS` với giá trị `-autoplay -autoplaySeconds 62 -touchTest` rồi bấm Run. Trên iOS, tham số dòng lệnh không tới được code C# nên bot đọc từ biến này.
+3. Bot tự chơi khoảng 1 phút rồi tự thoát game. **Không chạm vào máy trong lúc đo**: thoát ra màn hình chính vài giây là game ghi một khung hình dài vài giây. Trong log, tìm các dòng bắt đầu bằng `[AutoPilot]`.
+4. Mở game bằng cách chạm vào icon như bình thường thì bot không chạy, không cần cài lại.
 
-Bước này chưa ai thử trên iPhone thật. Nếu mèo không tự chạy hoặc không thấy dòng `[AutoPilot]`: tự chơi 1 phút, mở **View → Navigators → Debug** trong Xcode rồi ghi FPS và Memory.
+Kết quả ngày 23/12/2026, iPhone 13 (`iPhone14,5`), bản release:
 
-| Số đo | Dòng log | Mac, bản release (2 lần) | iPhone lần 1 | iPhone lần 2 | iPhone lần 3 |
-|---|---|---|---|---|---|
-| FPS trung bình | `PERF avgFps` | 59,8 và 59,7 | | | |
-| Số khung chậm hơn 30 FPS | `PERF slowerThan30fps` | 2 / 3.391 và 2 / 3.373 | | | |
-| Khung lâu nhất | `PERF max` | 177 và 243 ms | | | |
-| Bộ nhớ đầu lượt 1 → các lượt sau | `MEMORY allocated` | 143 → 165 MB, tới lượt 4 vẫn 165 | | | |
-| Lỗi | `SUMMARY errors` | 0 và 0 | | | |
-| Bề rộng bệ | `PLATFORMS` | PASS | | | |
-| Hai ngón tay | `TOUCH` | PASS | | | |
+| Số đo | Dòng log | Mac, bản release (2 lần) | iPhone 13, bản release (2 lần) |
+|---|---|---|---|
+| FPS trung bình | `PERF avgFps` | 59,8 và 59,7 | 59,7 và 59,7 |
+| Số khung chậm hơn 30 FPS | `PERF slowerThan30fps` | 2 / 3.391 và 2 / 3.373 | 4 / 3.400 và 5 / 3.400 |
+| Khung lâu nhất | `PERF max` | 177 và 243 ms | 84 và 67 ms |
+| Bộ nhớ đầu lượt 1 → các lượt sau | `MEMORY allocated` | 143 → 165 MB, tới lượt 4 vẫn 165 | 77 → 103 MB, tới lượt 9 vẫn 103 |
+| Lỗi | `SUMMARY errors` | 0 và 0 | 0 và 0 |
+| Bề rộng bệ (thiết kế 1,12–2,00) | `PLATFORMS` | PASS, 1,24–2,00 | PASS, 1,32–1,99 |
+| Hai ngón tay | `TOUCH` | PASS | PASS |
+
+Lần chạy đầu tiên trên iPhone bị bỏ: giữa lúc đo có người đưa game xuống nền khoảng 2,7 giây (log có `applicationDidEnterBackground`).
 
 ### Kiểm tra bằng tay trên iPhone
 
