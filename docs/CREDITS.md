@@ -18,8 +18,16 @@ Sound effects were trimmed, converted to mono WAV and loudness-normalized with `
 | `click.wav` | Upgrade card picked | `Audio/select_001.ogg` | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney (kenney.nl) | CC0 |
 | `bgm.ogg` | Background music (loop) | `flowerbed_fields.ogg` | [Flowerbed Fields [Loop]](https://opengameart.org/content/flowerbed-fields-loop) (OpenGameArt) | Zane Little Music | CC0 |
 
-## Font
+## Fonts
+
+Both fonts of the game have every Vietnamese letter.
 
 | File | Used for | Source | Author | License |
 |---|---|---|---|---|
-| `Baloo2-ExtraBold.ttf` | All text in the game | [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (Google Fonts) | Ek Type | SIL Open Font License 1.1 ([copy](../Assets/_Game/Resources/Fonts/Baloo2-OFL.txt)) |
+| `Phudu-Black.ttf` | Titles, buttons and big numbers | [Phudu](https://fonts.google.com/specimen/Phudu) (Google Fonts) | The Phudu Project Authors | SIL Open Font License 1.1 ([copy](../Assets/_Game/Resources/Fonts/Phudu-OFL.txt)) |
+| `BeVietnamPro-SemiBold.ttf` | All other text | [Be Vietnam Pro](https://fonts.google.com/specimen/Be+Vietnam+Pro) (Google Fonts) | The Be Vietnam Pro Project Authors | SIL Open Font License 1.1 ([copy](../Assets/_Game/Resources/Fonts/BeVietnamPro-OFL.txt)) |
+| `ArtSource/fonts/Baloo2-ExtraBold.ttf` | App Store pictures only, not in the game | [Baloo 2](https://fonts.google.com/specimen/Baloo+2) (Google Fonts) | Ek Type | SIL Open Font License 1.1 ([copy](../ArtSource/fonts/Baloo2-OFL.txt)) |
+
+## Pictures
+
+Every picture in the game is drawn as SVG in code in `ArtSource/art/`. Nothing is taken from other games or asset packs.

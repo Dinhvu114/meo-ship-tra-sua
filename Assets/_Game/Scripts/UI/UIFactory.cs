@@ -12,29 +12,37 @@ namespace MeoShip.UI
     /// </summary>
     public static class UIFactory
     {
-        private static Font cachedFont;
-        private static bool customFont;
+        // ---- Colors, the same as in the game art (ArtSource/art/draw.js) ----
+        /// <summary>Outlines, and text on light boxes.</summary>
+        public static readonly Color Ink = new Color32(0x43, 0x23, 0x2f, 0xff);
+        public static readonly Color Brown = Ink;
+        public static readonly Color BrownLight = new Color32(0x8a, 0x62, 0x57, 0xff);
+        public static readonly Color Cream = new Color32(0xff, 0xf6, 0xe4, 0xff);
+        /// <summary>Second-choice buttons on a cream box, and the edge under light buttons.</summary>
+        public static readonly Color Butter = new Color32(0xff, 0xf1, 0xcf, 0xff);
+        private static readonly Color Sand = new Color32(0xdc, 0xbf, 0x8c, 0xff);
+        public static readonly Color Pink = new Color32(0xe8, 0x55, 0x6f, 0xff);
+        public static readonly Color Teal = new Color32(0x1f, 0x7f, 0x74, 0xff);
+        /// <summary>Night color over the game while a screen is open on top of it.</summary>
+        public static readonly Color DimOverlay = new Color32(0x27, 0x1c, 0x42, 0xa3);
 
-        /// <summary>
-        /// Baloo 2 ExtraBold (round, has every Vietnamese letter; SIL Open Font License, see Resources/Fonts)
-        /// when present, otherwise Unity's built-in font.
-        /// </summary>
-        public static Font DefaultFont
+        private const float MaxRadius = 40f;   // every box and button has the same corners, canvas units
+        private const float ButtonEdge = 13f;  // height of the darker edge under a button
+
+        // ---- Fonts (both have every Vietnamese letter; SIL Open Font License, see Resources/Fonts) ----
+        private static Font textFont, titleFont;
+
+        /// <summary>Be Vietnam Pro, for sentences and names.</summary>
+        public static Font DefaultFont => textFont != null ? textFont : textFont = LoadFont("BeVietnamPro-SemiBold");
+
+        /// <summary>Phudu, capitals like painted shop signs, for titles, buttons and big numbers.</summary>
+        public static Font TitleFont => titleFont != null ? titleFont : titleFont = LoadFont("Phudu-Black");
+
+        private static Font LoadFont(string name)
         {
-            get
-            {
-                if (cachedFont == null)
-                {
-                    cachedFont = Resources.Load<Font>("Fonts/Baloo2-ExtraBold");
-                    customFont = cachedFont != null;
-                    if (!customFont) cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-                }
-                return cachedFont;
-            }
+            var font = Resources.Load<Font>("Fonts/" + name);
+            return font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
-
-        /// <summary>Ink color of every outline (same brown as the game art).</summary>
-        public static readonly Color Ink = new Color(0.29f, 0.18f, 0.13f, 1f);
 
         /// <summary>Creates an empty RectTransform child (no graphic). Stretches to fill its parent.</summary>
         public static RectTransform CreateRect(Transform parent, string name)
@@ -69,15 +77,14 @@ namespace MeoShip.UI
 
         /// <summary>Creates a legacy uGUI Text. Text never blocks clicks (raycastTarget = false).</summary>
         public static Text CreateText(Transform parent, string name, string content, int fontSize, Color color,
-                                      TextAnchor alignment = TextAnchor.MiddleCenter, FontStyle style = FontStyle.Normal)
+                                      TextAnchor alignment = TextAnchor.MiddleCenter, Font font = null)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var text = go.AddComponent<Text>();
-            text.font = DefaultFont;
+            text.font = font != null ? font : DefaultFont;
             text.text = content;
             text.fontSize = fontSize;
-            text.fontStyle = customFont ? FontStyle.Normal : style; // Baloo 2 is already extra bold
             text.color = color;
             text.alignment = alignment;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -87,29 +94,24 @@ namespace MeoShip.UI
             return text;
         }
 
-        /// <summary>Creates a colored button with a centered label and wires the click callback.</summary>
-        public static Button CreateButton(Transform parent, string name, string label, Vector2 size,
-                                          Color background, Color labelColor, int fontSize, UnityAction onClick)
+        /// <summary>A title or a big number in the title font, on one line. outline = width of the dark border, 0 for none.</summary>
+        public static Text CreateTitle(Transform parent, string name, string content, int fontSize, Color color,
+                                       float outline = 0f, TextAnchor alignment = TextAnchor.MiddleCenter)
         {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.transform.SetParent(parent, false);
-            ((RectTransform)go.transform).sizeDelta = size;
-
-            var image = go.AddComponent<Image>();
-            image.color = background;
-
-            var button = go.AddComponent<Button>();
-            button.targetGraphic = image;
-            if (onClick != null) button.onClick.AddListener(onClick);
-
-            Text text = CreateText(go.transform, "Label", label, fontSize, labelColor, TextAnchor.MiddleCenter, FontStyle.Bold);
-            Stretch(text.rectTransform);
-            return button;
+            Text text = CreateText(parent, name, content, fontSize, color, alignment, TitleFont);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            if (outline > 0f)
+            {
+                var border = text.gameObject.AddComponent<TextOutline>();
+                border.color = Ink;
+                border.width = outline;
+            }
+            return text;
         }
 
         /// <summary>
-        /// A cream-style "pill" box like the game art: drop shadow, colored fill and a brown outline.
-        /// <paramref name="radius"/> is the corner radius in canvas units (half the height = fully round ends).
+        /// A box like the game art: drop shadow, colored fill and a dark outline.
+        /// <paramref name="radius"/> is the corner radius in canvas units, at most MaxRadius.
         /// Returns the fill Image (tint it with .color); the outline and shadow are its siblings.
         /// </summary>
         public static Image CreatePill(Transform parent, string name, Color fill, Vector2 size, float radius, float shadow = 12f)
@@ -120,53 +122,47 @@ namespace MeoShip.UI
 
             if (shadow > 0f)
             {
-                Image s = AddSliced(root.transform, "Shadow", "ui_fill", new Color(Ink.r, Ink.g, Ink.b, 0.35f), radius);
-                s.rectTransform.offsetMin = new Vector2(0f, -shadow);
-                s.rectTransform.offsetMax = new Vector2(0f, -shadow);
+                Image s = AddSliced(root.transform, "Shadow", "ui_fill", new Color(0.03f, 0.08f, 0.1f, 0.4f), radius);
+                s.rectTransform.offsetMin = new Vector2(shadow * 0.4f, -shadow);
+                s.rectTransform.offsetMax = new Vector2(shadow * 0.4f, -shadow);
             }
             Image face = AddSliced(root.transform, "Fill", "ui_fill", fill, radius);
             AddSliced(root.transform, "Line", "ui_line", Color.white, radius);
             return face;
         }
 
-        /// <summary>A pill-shaped button (see CreatePill) whose face sinks a little while pressed.</summary>
+        /// <summary>A chunky button: a flat face with a darker edge under it. The face sinks while it is pressed.</summary>
         public static Button CreatePillButton(Transform parent, string name, string label, Vector2 size, Color fill,
                                               int fontSize, UnityAction onClick, Sprite icon = null)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             ((RectTransform)go.transform).sizeDelta = size;
-            float radius = size.y * 0.5f;
 
-            // Darker shade of the fill under the face = the "3D" edge you press down.
-            Color edge = Color.Lerp(fill, Ink, 0.25f);
-            Image under = AddSliced(go.transform, "Edge", "ui_fill", edge, radius);
-            under.rectTransform.offsetMin = new Vector2(0f, -14f);
-            under.rectTransform.offsetMax = new Vector2(0f, -14f);
-            AddSliced(under.transform, "EdgeLine", "ui_line", Color.white, radius);
+            bool light = fill.grayscale > 0.75f;
+            Color edge = light ? Sand : new Color(fill.r * 0.8f, fill.g * 0.65f, fill.b * 0.7f, 1f);
+            Image under = AddSliced(go.transform, "Edge", "ui_fill", edge, MaxRadius);
+            under.rectTransform.offsetMin = new Vector2(0f, -ButtonEdge);
+            under.rectTransform.offsetMax = new Vector2(0f, -ButtonEdge);
+            AddSliced(under.transform, "EdgeLine", "ui_line", Color.white, MaxRadius);
 
             RectTransform faceRoot = CreateRect(go.transform, "Face");
-            Image face = AddSliced(faceRoot, "Fill", "ui_fill", fill, radius);
-            AddSliced(faceRoot, "Line", "ui_line", Color.white, radius);
+            Image face = AddSliced(faceRoot, "Fill", "ui_fill", fill, MaxRadius);
+            Image gloss = AddSliced(faceRoot, "Gloss", "ui_fill", new Color(1f, 1f, 1f, 0.3f), 6f);
+            gloss.rectTransform.anchorMin = new Vector2(0f, 1f);
+            gloss.rectTransform.offsetMin = new Vector2(26f, -23f);
+            gloss.rectTransform.offsetMax = new Vector2(-26f, -11f);
+            AddSliced(faceRoot, "Line", "ui_line", Color.white, MaxRadius);
 
-            RectTransform content = CreateRect(faceRoot, "Content");
-            var row = content.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.spacing = fontSize * 0.25f;
-            row.childControlWidth = row.childControlHeight = false;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            if (icon != null)
-            {
-                Image i = CreateImage(content, "Icon", Color.white, new Vector2(fontSize * 0.9f, fontSize * 0.9f));
-                i.sprite = icon;
-                i.preserveAspect = true;
-            }
             if (!string.IsNullOrEmpty(label))
             {
-                Text t = CreateText(content, "Label", label, fontSize, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-                t.horizontalOverflow = HorizontalWrapMode.Overflow;
-                t.rectTransform.sizeDelta = new Vector2(t.preferredWidth, fontSize * 1.3f);
-                t.gameObject.AddComponent<Shadow>().effectColor = new Color(Ink.r, Ink.g, Ink.b, 0.35f);
+                Text text = CreateIconRow(faceRoot, icon, fontSize * 0.8f, label, fontSize, light ? Ink : Cream);
+                if (!light)
+                {
+                    var shadow = text.gameObject.AddComponent<Shadow>();
+                    shadow.effectColor = new Color(edge.r * 0.7f, edge.g * 0.6f, edge.b * 0.7f, 1f);
+                    shadow.effectDistance = new Vector2(0f, -fontSize * 0.06f);
+                }
             }
 
             face.raycastTarget = true;
@@ -178,7 +174,30 @@ namespace MeoShip.UI
             return button;
         }
 
-        private static Image AddSliced(Transform parent, string name, string sprite, Color color, float radius)
+        /// <summary>
+        /// An icon (may be null) and a text in the title font next to each other, in the middle of the parent.
+        /// The row stays in the middle when the text changes. Returns the text.
+        /// </summary>
+        public static Text CreateIconRow(Transform parent, Sprite icon, float iconSize, string label, int fontSize, Color color)
+        {
+            var row = CreateRect(parent, "Row").gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.spacing = fontSize * 0.16f;
+            row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            if (icon != null)
+            {
+                Image image = CreateImage(row.transform, "Icon", Color.white, new Vector2(iconSize, iconSize));
+                image.sprite = icon;
+                image.gameObject.AddComponent<LayoutElement>().preferredWidth = iconSize;
+            }
+            Text text = CreateTitle(row.transform, "Label", label, fontSize, color, 0f, TextAnchor.UpperCenter);
+            text.rectTransform.sizeDelta = new Vector2(0f, fontSize * 1.35f); // puts the middle of Phudu's capitals in the middle of the row
+            return text;
+        }
+
+        /// <summary>An Image that is cut into 9 parts, so its round corners stay round at any size.</summary>
+        public static Image AddSliced(Transform parent, string name, string sprite, Color color, float radius)
         {
             RectTransform rt = CreateRect(parent, name);
             var image = rt.gameObject.AddComponent<Image>();
@@ -187,7 +206,7 @@ namespace MeoShip.UI
             image.color = color;
             image.raycastTarget = false;
             // The sprite's border is 63 px at 100 px/unit; scale it so the corner radius matches.
-            image.pixelsPerUnitMultiplier = 63f / Mathf.Max(1f, radius);
+            image.pixelsPerUnitMultiplier = 63f / Mathf.Clamp(radius, 1f, MaxRadius);
             return image;
         }
 
@@ -212,11 +231,11 @@ namespace MeoShip.UI
         }
     }
 
-    /// <summary>Moves a button's face down while it is pressed (the "3D" press of the pill buttons).</summary>
+    /// <summary>Moves a button's face down onto its darker edge while it is pressed.</summary>
     public class PressSink : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         public RectTransform face;
-        private const float Depth = 12f;
+        private const float Depth = 11f;
 
         public void OnPointerDown(PointerEventData e) => SetDown(true);
         public void OnPointerUp(PointerEventData e) => SetDown(false);

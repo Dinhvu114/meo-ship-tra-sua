@@ -16,22 +16,17 @@ namespace MeoShip.UI
     /// </summary>
     public class UIManager : MonoBehaviour
     {
-        // ---- Cozy pastel palette ----
-        private static readonly Color Cream = new Color(1f, 0.96f, 0.88f, 1f);
-        private static readonly Color CreamSoft = new Color(1f, 0.96f, 0.88f, 0.92f);
-        private static readonly Color Brown = new Color(0.36f, 0.23f, 0.15f, 1f);
-        private static readonly Color BrownLight = new Color(0.55f, 0.40f, 0.30f, 1f);
-        private static readonly Color Pink = new Color(0.96f, 0.58f, 0.67f, 1f);
-        private static readonly Color Teal = new Color(0.42f, 0.76f, 0.73f, 1f);
-        private static readonly Color HeartFull = new Color(0.92f, 0.33f, 0.42f, 1f);
-        private static readonly Color HeartEmpty = new Color(0.82f, 0.75f, 0.68f, 1f);
-        private static readonly Color HeartLost = new Color(0.62f, 0.6f, 0.6f, 0.4f);  // tint on the heart art
-        private static readonly Color DimOverlay = new Color(0.20f, 0.12f, 0.08f, 0.55f);
-
         private static int HeartCount => Upgrades.MaxHearts; // 3 + Extra Heart levels
         private const int CardCount = 3;
-        private static readonly Vector2 HpBoxPosition = new Vector2(30f, -30f);
-        private const float HeartSize = 84f, HeartGap = 92f, HudPillHeight = 124f;
+
+        // Hearts of the HUD, canvas units inside the safe area.
+        private static readonly Vector2 HeartsPosition = new Vector2(33f, -58f); // left edge and middle of the row
+        private const float HeartSize = 75f, HeartStep = 73f, HeartsToScore = 20f;
+
+        // Size of an upgrade card and its place on the PhoneStage, in points.
+        private const float CardWidth = 116f, CardHeight = 225f, CardStep = 126.5f, CardTop = 327.5f, CardTurn = 1.6f;
+        private const int MaxPearls = 3;
+        private const float PearlStep = 15f;
 
         // ---- Panels ----
         private GameObject menuPanel;
@@ -43,10 +38,11 @@ namespace MeoShip.UI
         private Text menuBestText;
         private Image muteIcon;
         private RectTransform menuCat;     // bobs up and down on the menu
+        private Vector2 menuCatHome;
 
         // ---- HUD widgets ----
-        private Image hpBox;               // fill of the hearts pill (flashes red when hit)
-        private RectTransform hpRoot;      // the whole hearts pill (shakes when hit, resized to the heart count)
+        private RectTransform heartRow;    // shakes and blinks when hit, shrinks when it does not fit next to the score
+        private CanvasGroup heartGroup;
         private Image[] hearts;
         private Text scoreText;
         private Text bobaText;
@@ -56,24 +52,12 @@ namespace MeoShip.UI
         {
             public Button Button;
             public CanvasGroup Group;
-            public Image Shadow, Badge, Icon, NewTag;
-            public Image[] Dots, DotRings;
+            public Image Window, Icon, NewTag;
+            public Image[] Pearls;
             public Text Name, Desc;
         }
 
-        private static readonly Vector2 CardSize = new Vector2(336f, 650f);
-        private const float CardSpacing = 366f;
-        private const float CardY = -55f;
-        private const float BadgeSize = 248f;
-        private const int MaxDots = 3;
-        private const float DotSize = 27f;
-        private const float DotGap = 42f;
-        private static readonly Color CardShadow = new Color(0.24f, 0.14f, 0.08f, 0.35f);
-        private static readonly Color DotOff = new Color(0.89f, 0.83f, 0.75f, 1f);
-        private static readonly Color DotRing = new Color(0.96f, 0.58f, 0.67f, 0.35f);
-
         private CardView[] cards;
-        private RectTransform cardRow;   // parent of the cards, scaled down to fit narrow screens
         private Coroutine popRoutine;
         private MeoShip.Player.PlayerController player;
         private float nextPickHeight = Upgrades.PickEveryHeight;
@@ -171,75 +155,50 @@ namespace MeoShip.UI
         // =====================================================================
 
         /// <summary>
-        /// Main menu (approved design): the street background, a cream sign with the title, the bouncing cat,
-        /// a big PLAY button, the best score with a trophy, and a round sound button in the top-right corner.
+        /// Main menu (approved design "Phố Việt"): the tea shop with the name of the game on its sign, the cat at the
+        /// counter, PLAY, the best score on a paper tag, and two small buttons on top (leaderboard, sound).
         /// </summary>
         private void BuildMenu(Transform canvas)
         {
             RectTransform root = UIFactory.CreateRect(canvas, "MenuPanel");
             menuPanel = root.gameObject;
-            Vector2 center = new Vector2(0.5f, 0.5f);
 
-            // Background picture, scaled to cover the screen (crops the sides on tall phones).
-            Image bg = UIFactory.CreatePanel(root, "Background", Color.white);
-            bg.sprite = GameArt.Get("bg_street");
-            if (bg.sprite != null)
-            {
-                var fit = bg.gameObject.AddComponent<AspectRatioFitter>();
-                fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-                fit.aspectRatio = bg.sprite.rect.width / bg.sprite.rect.height;
-            }
-            else bg.color = CreamSoft;
-            bg.raycastTarget = true; // blocks clicks to anything behind the menu
+            // The street behind the shop, standing on the bottom edge of the screen, with a thin haze over it.
+            Image street = UIFactory.CreatePanel(root, "Street", Color.white);
+            street.sprite = GameArt.Get("bg_street");
+            street.rectTransform.pivot = new Vector2(0.5f, 0f);
+            var fit = street.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = street.sprite != null ? street.sprite.rect.width / street.sprite.rect.height : 0.5f;
+            UIFactory.CreatePanel(root, "Haze", new Color(0.66f, 0.86f, 0.84f, 0.4f)); // also blocks clicks to anything behind the menu
 
-            RectTransform safe = UIFactory.CreateRect(root, "SafeArea");
-            safe.gameObject.AddComponent<SafeAreaFitter>();
+            Transform shop = PhoneStage.Create(root, "Shop", 50f, 712f, true).transform;
+            PhoneStage.Picture(shop, "Ground", "menu_ground", -1000f, 724f, 2390f, 120f); // for screens wider than a phone
+            PhoneStage.Picture(shop, "Front", "menu_shop", 0f, 0f, 390f, 844f);
+            PhoneStage.Picture(shop, "Sign", "menu_sign", 30f, 64f, 332f, 224f);
+            menuCat = PhoneStage.Picture(shop, "Cat", "menu_cat", 94f, 310.8f, 215.6f, 274.4f, 3f).rectTransform;
+            menuCatHome = menuCat.anchoredPosition;
 
-            // Title sign
-            Image sign = UIFactory.CreatePill(safe, "TitleSign", Cream, new Vector2(900f, 400f), 70f, 16f);
-            UIFactory.Place((RectTransform)sign.transform.parent, center, new Vector2(0f, 620f), new Vector2(900f, 400f));
-            Transform t = sign.transform.parent;
-            Text title1 = UIFactory.CreateText(t, "Title1", "Mèo Ship", 128, Brown);
-            UIFactory.Place(title1.rectTransform, center, new Vector2(0f, 80f), new Vector2(860f, 150f));
-            Text title2 = UIFactory.CreateText(t, "Title2", "Trà Sữa", 128, Pink);
-            UIFactory.Place(title2.rectTransform, center, new Vector2(0f, -45f), new Vector2(860f, 150f));
-            Text subtitle = UIFactory.CreateText(t, "Subtitle", "Tap left / right to steer", 44, BrownLight);
-            UIFactory.Place(subtitle.rectTransform, center, new Vector2(0f, -140f), new Vector2(860f, 60f));
+            Button play = UIFactory.CreatePillButton(shop, "PlayButton", "PLAY", Vector2.zero, UIFactory.Pink, 105, OnPlayClicked);
+            PhoneStage.Put((RectTransform)play.transform, 86f, 572f, 218f, 64f);
 
-            // The cat, arms up
-            Image cat = UIFactory.CreateImage(safe, "Cat", Color.white, Vector2.zero);
-            cat.sprite = GameArt.Get("cat_jump");
-            cat.preserveAspect = true;
-            cat.enabled = cat.sprite != null;
-            UIFactory.Place(cat.rectTransform, center, new Vector2(0f, 120f), new Vector2(520f, 520f));
-            menuCat = cat.rectTransform;
+            Image tag = PhoneStage.Picture(shop, "BestTag", "menu_tag", 124f, 660f, 152f, 44f, 1.5f);
+            menuBestText = UIFactory.CreateTitle(tag.transform, "BestText", "Best 0", 53, UIFactory.Ink);
+            PhoneStage.PutText(menuBestText, 85f, 27.6f, 92f);
+            ShrinkToFit(menuBestText, 30);
 
-            Button play = UIFactory.CreatePillButton(safe, "PlayButton", "PLAY", new Vector2(640f, 200f), Pink, 100, OnPlayClicked);
-            UIFactory.Place((RectTransform)play.transform, center, new Vector2(0f, -330f), new Vector2(640f, 200f));
-
-            // Best score chip: trophy + "Best 1234"
-            Image best = UIFactory.CreatePill(safe, "BestChip", Cream, new Vector2(520f, 120f), 60f, 10f);
-            UIFactory.Place((RectTransform)best.transform.parent, center, new Vector2(0f, -560f), new Vector2(520f, 120f));
-            Image trophy = UIFactory.CreateImage(best.transform.parent, "Trophy", Color.white, Vector2.zero);
-            trophy.sprite = GameArt.Get("ui_trophy");
-            UIFactory.Place(trophy.rectTransform, new Vector2(0f, 0.5f), new Vector2(40f, 4f), new Vector2(84f, 84f));
-            menuBestText = UIFactory.CreateText(best.transform.parent, "BestText", "Best 0", 56, Brown);
-            UIFactory.Place(menuBestText.rectTransform, center, new Vector2(40f, 0f), new Vector2(400f, 100f));
-
-            // Round sound button (top-right)
-            Button mute = UIFactory.CreatePillButton(safe, "MuteButton", "", new Vector2(150f, 150f), Cream, 70, OnMuteClicked);
-            UIFactory.Place((RectTransform)mute.transform, new Vector2(1f, 1f), new Vector2(-40f, -50f), new Vector2(150f, 150f));
+            // 44 points: the smallest size that is easy to tap. High enough to stay clear of the sign, low enough for the notch.
+            Button board = LeaderboardPanel.CreateOpenButton(shop);
+            PhoneStage.Put((RectTransform)board.transform, 20f, 54f, 44f, 44f);
+            Button mute = UIFactory.CreatePillButton(shop, "MuteButton", "", Vector2.zero, UIFactory.Cream, 70, OnMuteClicked);
+            PhoneStage.Put((RectTransform)mute.transform, 326f, 54f, 44f, 44f);
             muteIcon = UIFactory.CreateImage(mute.transform.Find("Face"), "Icon", Color.white, Vector2.zero);
-            UIFactory.Place(muteIcon.rectTransform, center, Vector2.zero, new Vector2(96f, 96f));
-
-            // Round leaderboard button (top-left)
-            Button board = LeaderboardPanel.CreateOpenButton(safe);
-            UIFactory.Place((RectTransform)board.transform, new Vector2(0f, 1f), new Vector2(40f, -50f), new Vector2(150f, 150f));
+            UIFactory.Place(muteIcon.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(80f, 80f));
         }
 
         /// <summary>
-        /// In-game HUD (approved design) inside the safe area: a pill with hearts (top-left), the score in a pill
-        /// (top-center) and the boba count with a cup icon (top-right).
+        /// In-game HUD (approved design) inside the safe area, without boxes so the picture stays free:
+        /// hearts (top-left), the score (top-center), a cup and the number of cups (top-right).
         /// </summary>
         private void BuildHud(Transform canvas)
         {
@@ -248,185 +207,136 @@ namespace MeoShip.UI
 
             RectTransform safe = UIFactory.CreateRect(hudRoot, "SafeArea");
             safe.gameObject.AddComponent<SafeAreaFitter>();
+            Vector2 top = new Vector2(0.5f, 1f), topRight = new Vector2(1f, 1f), center = new Vector2(0.5f, 0.5f);
 
-            Vector2 topLeft = new Vector2(0f, 1f);
-            Vector2 topRight = new Vector2(1f, 1f);
-            Vector2 top = new Vector2(0.5f, 1f);
-            Vector2 center = new Vector2(0.5f, 0.5f);
-
-            // --- Hearts pill ---
-            hpBox = UIFactory.CreatePill(safe, "HpBox", Cream, Vector2.zero, HudPillHeight * 0.5f, 10f);
-            hpRoot = (RectTransform)hpBox.transform.parent;
-            UIFactory.Place(hpRoot, topLeft, HpBoxPosition, new Vector2(HeartsWidth(3), HudPillHeight));
-
+            heartRow = UIFactory.CreateRect(safe, "Hearts");
+            UIFactory.Place(heartRow, new Vector2(0f, 1f), HeartsPosition, new Vector2(HeartsWidth(3), HeartSize));
+            heartRow.pivot = new Vector2(0f, 0.5f);
+            heartGroup = heartRow.gameObject.AddComponent<CanvasGroup>();
             hearts = new Image[HeartCount];
             for (int i = 0; i < HeartCount; i++)
             {
-                Image heart = UIFactory.CreateImage(hpRoot, "Heart" + i, Color.white, Vector2.zero);
-                heart.sprite = GameArt.Get("ui_heart");
-                if (heart.sprite == null) heart.color = HeartFull;
-                UIFactory.Place(heart.rectTransform, new Vector2(0f, 0.5f), new Vector2(26f + i * HeartGap, 2f), new Vector2(HeartSize, HeartSize));
-                hearts[i] = heart;
+                hearts[i] = UIFactory.CreateImage(heartRow, "Heart" + i, Color.white, Vector2.zero);
+                UIFactory.Place(hearts[i].rectTransform, new Vector2(0f, 0.5f), new Vector2(i * HeartStep, 0f), new Vector2(HeartSize, HeartSize));
             }
 
-            // --- Score pill (top-center) ---
-            Image scoreBox = UIFactory.CreatePill(safe, "ScoreBox", Cream, Vector2.zero, 68f, 10f);
-            UIFactory.Place((RectTransform)scoreBox.transform.parent, top, new Vector2(0f, -26f), new Vector2(300f, 136f));
-            scoreText = UIFactory.CreateText(scoreBox.transform.parent, "ScoreText", "0", 84, Brown);
-            UIFactory.Place(scoreText.rectTransform, center, new Vector2(0f, 2f), new Vector2(300f, 130f));
+            scoreText = UIFactory.CreateTitle(safe, "ScoreText", "0", 115, Color.white, 8.8f);
+            UIFactory.Place(scoreText.rectTransform, top, new Vector2(0f, -50f), new Vector2(400f, 160f));
+            scoreText.rectTransform.pivot = center; // grows from its middle when a cup is picked
 
-            // --- Boba pill (top-right): cup icon + count ---
-            Image bobaBox = UIFactory.CreatePill(safe, "BobaBox", Cream, Vector2.zero, HudPillHeight * 0.5f, 10f);
-            UIFactory.Place((RectTransform)bobaBox.transform.parent, topRight, new Vector2(-30f, -30f), new Vector2(230f, HudPillHeight));
-            Image cup = UIFactory.CreateImage(bobaBox.transform.parent, "Cup", Color.white, Vector2.zero);
+            Image cup = UIFactory.CreateImage(safe, "Cup", Color.white, Vector2.zero);
             cup.sprite = GameArt.Get("boba");
-            cup.preserveAspect = true;
-            UIFactory.Place(cup.rectTransform, new Vector2(0f, 0.5f), new Vector2(24f, 4f), new Vector2(70f, 92f));
-            bobaText = UIFactory.CreateText(bobaBox.transform.parent, "BobaText", "0", 60, Brown);
-            UIFactory.Place(bobaText.rectTransform, new Vector2(0f, 0.5f), new Vector2(100f, 2f), new Vector2(110f, 110f));
+            UIFactory.Place(cup.rectTransform, topRight, new Vector2(-172f, -59f), new Vector2(58f, 103f));
+            cup.rectTransform.pivot = center;
+            cup.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 6f);
+            bobaText = UIFactory.CreateTitle(safe, "BobaText", "0", 75, Color.white, 7.5f, TextAnchor.MiddleLeft);
+            UIFactory.Place(bobaText.rectTransform, topRight, new Vector2(-15f, -7f), new Vector2(110f, 105f));
+            ShrinkToFit(bobaText, 40);
         }
 
-        /// <summary>Width of the hearts pill for a number of hearts.</summary>
-        private static float HeartsWidth(int count) => 52f + (count - 1) * HeartGap + HeartSize;
+        /// <summary>Width of the hearts row for a number of hearts.</summary>
+        private static float HeartsWidth(int count) => (count - 1) * HeartStep + HeartSize;
+
+        /// <summary>One line of text that gets smaller instead of running out of its box (4270 → 42700).</summary>
+        private static void ShrinkToFit(Text text, int smallest)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = smallest;
+            text.resizeTextMaxSize = text.fontSize;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+        }
 
         /// <summary>
-        /// Game over (approved design): dimmed game, a cream card with the hurt cat sitting on top, the score in big
-        /// pink numbers, a "New best!" ribbon, the best score, and the Retry / Menu buttons.
+        /// Game over (approved design): the light box of the shop hangs from two ropes over the dimmed game. The dizzy
+        /// cat sits on it, next to its spilled cup. In the box: the score, a stamp for a new best, the best score, the
+        /// rank, RETRY and MENU.
         /// </summary>
         private void BuildGameOver(Transform canvas)
         {
-            Image overlay = UIFactory.CreatePanel(canvas, "GameOverPanel", DimOverlay);
+            Image overlay = UIFactory.CreatePanel(canvas, "GameOverPanel", UIFactory.DimOverlay);
             gameOverPanel = overlay.gameObject;
-            Vector2 center = new Vector2(0.5f, 0.5f);
+            Transform stage = PhoneStage.Create(overlay.transform, "Stage", 40f, 690f, false).transform;
 
-            Image card = UIFactory.CreatePill(overlay.transform, "Card", Cream, Vector2.zero, 80f, 18f);
-            RectTransform cardRoot = (RectTransform)card.transform.parent;
-            UIFactory.Place(cardRoot, center, new Vector2(0f, -115f), new Vector2(860f, 1130f));
-            Transform c = cardRoot;
+            foreach (float x in new[] { 75f, 309f })
+            {
+                Image rope = PhoneStage.Picture(stage, "Rope", "over_rope", x, -240f, 6f, 505f); // starts above every screen
+                rope.type = Image.Type.Tiled;
+                rope.pixelsPerUnitMultiplier = 1.6f; // one piece of rope is 10 points long
+            }
+            PhoneStage.Picture(stage, "Box", "over_box", 31f, 210f, 336f, 480f);
+            PhoneStage.Picture(stage, "Cat", "over_cat", 76f, 46.3f, 206.8f, 263.2f);
+            PhoneStage.Picture(stage, "Star0", "ui_star", 90.7f, 76.7f, 18.5f, 18.5f);
+            PhoneStage.Picture(stage, "Star1", "ui_star", 232f, 67f, 22f, 22f);
+            PhoneStage.Picture(stage, "Star2", "ui_star", 170f, 49f, 16.2f, 16.2f); // below the Dynamic Island
 
-            Image cat = UIFactory.CreateImage(overlay.transform, "Cat", Color.white, Vector2.zero);
-            cat.sprite = GameArt.Get("cat_hurt");
-            cat.preserveAspect = true;
-            cat.enabled = cat.sprite != null;
-            UIFactory.Place(cat.rectTransform, center, new Vector2(0f, 560f), new Vector2(420f, 420f));
+            Text title = UIFactory.CreateTitle(stage, "Title", "Game Over", 95, UIFactory.Cream, 6.3f);
+            PhoneStage.PutText(title, 195f, 313f, 298f);
+            goScoreText = UIFactory.CreateTitle(stage, "Score", "0", 221, UIFactory.Ink);
+            PhoneStage.PutText(goScoreText, 195f, 414f, 280f);
+            ShrinkToFit(goScoreText, 100);
 
-            Text title = UIFactory.CreateText(c, "Title", "Game Over", 104, Brown);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 365f), new Vector2(800f, 140f));
+            RectTransform best = UIFactory.CreateRect(stage, "BestRow");
+            PhoneStage.Put(best, 60f, 428f, 270f, 34f);
+            goBestText = UIFactory.CreateIconRow(best, GameArt.Get("ui_trophy"), 73f, "Best 0", 53, UIFactory.BrownLight);
+            PhoneStage.PutText(LeaderboardPanel.CreateRankLine(stage), 195f, 477f, 270f); // "Rank #12", filled in by the online leaderboard
 
-            goScoreText = UIFactory.CreateText(c, "Score", "0", 170, Pink);
-            UIFactory.Place(goScoreText.rectTransform, center, new Vector2(0f, 205f), new Vector2(800f, 200f));
-            goScoreText.gameObject.AddComponent<Shadow>().effectColor = new Color(0.29f, 0.18f, 0.13f, 0.25f);
+            goNewBest = PhoneStage.Picture(stage, "NewBest", "over_stamp", 273f, 326.5f, 104f, 40f, -12f).gameObject;
 
-            // "New best!" ribbon, slightly tilted
-            Image ribbon = UIFactory.CreatePill(c, "NewBest", Pink, Vector2.zero, 48f, 8f);
-            RectTransform ribbonRoot = (RectTransform)ribbon.transform.parent;
-            UIFactory.Place(ribbonRoot, center, new Vector2(0f, 75f), new Vector2(360f, 96f));
-            ribbonRoot.localRotation = Quaternion.Euler(0f, 0f, 4f);
-            Text ribbonText = UIFactory.CreateText(ribbonRoot, "Label", "New best!", 52, Color.white);
-            UIFactory.Place(ribbonText.rectTransform, center, new Vector2(0f, 2f), new Vector2(360f, 96f));
-            goNewBest = ribbonRoot.gameObject;
-
-            // Best score row: "Best" on the left, the value on the right
-            Image row = UIFactory.CreatePill(c, "BestRow", Color.white, Vector2.zero, 50f, 0f);
-            RectTransform rowRoot = (RectTransform)row.transform.parent;
-            UIFactory.Place(rowRoot, center, new Vector2(0f, -60f), new Vector2(700f, 110f));
-            Text bestLabel = UIFactory.CreateText(rowRoot, "Label", "Best", 52, BrownLight, TextAnchor.MiddleLeft);
-            UIFactory.Place(bestLabel.rectTransform, new Vector2(0f, 0.5f), new Vector2(50f, 2f), new Vector2(300f, 100f));
-            goBestText = UIFactory.CreateText(rowRoot, "Value", "0", 56, Brown, TextAnchor.MiddleRight);
-            UIFactory.Place(goBestText.rectTransform, new Vector2(1f, 0.5f), new Vector2(-50f, 2f), new Vector2(300f, 100f));
-            Text rank = LeaderboardPanel.CreateRankLine(rowRoot); // "Rank #12", filled in by the online leaderboard
-            UIFactory.Place(rank.rectTransform, center, new Vector2(0f, 2f), new Vector2(260f, 100f));
-
-            Button retry = UIFactory.CreatePillButton(c, "RetryButton", "Retry", new Vector2(640f, 170f), Pink, 80, OnRetryClicked, GameArt.Get("ui_retry"));
-            UIFactory.Place((RectTransform)retry.transform, center, new Vector2(0f, -240f), new Vector2(640f, 170f));
-
-            Button menu = UIFactory.CreatePillButton(c, "MenuButton", "Menu", new Vector2(460f, 130f), Teal, 60, OnMenuClicked);
-            UIFactory.Place((RectTransform)menu.transform, center, new Vector2(0f, -410f), new Vector2(460f, 130f));
+            Button retry = UIFactory.CreatePillButton(stage, "RetryButton", "Retry", Vector2.zero, UIFactory.Pink, 95, OnRetryClicked, GameArt.Get("ui_retry"));
+            PhoneStage.Put((RectTransform)retry.transform, 68f, 496f, 254f, 68f);
+            Button menu = UIFactory.CreatePillButton(stage, "MenuButton", "Menu", Vector2.zero, UIFactory.Butter, 65, OnMenuClicked);
+            PhoneStage.Put((RectTransform)menu.transform, 108f, 588f, 174f, 48f);
         }
 
         /// <summary>
-        /// Upgrade picker (approved design "A"): "Pick an upgrade", "Tap a card", and 3 cards side by side.
-        /// Each card: round colored badge with the icon (CardArt), name, level dots, what it does,
-        /// and a NEW tag when the card has not been picked yet this run. Cards pop in one after another.
+        /// Upgrade picker (approved design): "Pick an upgrade", "Tap a card", and 3 cards side by side. Each card: the
+        /// icon in a colored window (CardArt), the name, one tapioca pearl per level, what it does, and a NEW sticker
+        /// when the card has not been picked yet this run. Cards pop in one after another.
         /// It opens every Upgrades.PickEveryHeight climbed, pausing the game; picking a card resumes the same run.
         /// </summary>
         private void BuildUpgradePicker(Transform canvas)
         {
-            Image overlay = UIFactory.CreatePanel(canvas, "UpgradePanel", DimOverlay);
+            Image overlay = UIFactory.CreatePanel(canvas, "UpgradePanel", UIFactory.DimOverlay);
             upgradePanel = overlay.gameObject;
-            Vector2 center = new Vector2(0.5f, 0.5f);
-            Vector2 top = new Vector2(0.5f, 1f);
+            Transform stage = PhoneStage.Create(overlay.transform, "Stage", 225f, 565f, false).transform;
 
-            Text title = UIFactory.CreateText(overlay.transform, "Title", "Pick an upgrade", 92, Cream, TextAnchor.MiddleCenter, FontStyle.Bold);
-            UIFactory.Place(title.rectTransform, center, new Vector2(0f, 440f), new Vector2(1000f, 130f));
-            Shadow titleShadow = title.gameObject.AddComponent<Shadow>();
-            titleShadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
-            titleShadow.effectDistance = new Vector2(0f, -6f);
-
-            Text hint = UIFactory.CreateText(overlay.transform, "Hint", "Tap a card", 40, new Color(1f, 0.96f, 0.88f, 0.85f));
-            UIFactory.Place(hint.rectTransform, center, new Vector2(0f, 360f), new Vector2(1000f, 60f));
-
-            cardRow = UIFactory.CreateRect(overlay.transform, "CardRow");
-            UIFactory.Place(cardRow, center, Vector2.zero, new Vector2(CardSpacing * (CardCount - 1) + CardSize.x, CardSize.y + 200f));
+            Text title = UIFactory.CreateTitle(stage, "Title", "Pick an upgrade", 95, UIFactory.Cream, 6.3f);
+            PhoneStage.PutText(title, 195f, 262f, 380f);
+            Text hint = UIFactory.CreateText(stage, "Hint", "Tap a card", 38, UIFactory.Cream);
+            PhoneStage.PutText(hint, 195f, 288f, 380f);
 
             cards = new CardView[CardCount];
-            for (int i = 0; i < CardCount; i++)
-            {
-                int index = i; // captured by the click callback
-                var view = new CardView();
-                Vector2 pos = new Vector2((i - 1) * CardSpacing, CardY);
+            for (int i = 0; i < CardCount; i++) cards[i] = CreateCard(stage, i);
+        }
 
-                // Drop shadow under the card (a sibling, so it draws behind the card).
-                view.Shadow = UIFactory.CreateImage(cardRow, "Card" + i + "Shadow", CardShadow, Vector2.zero);
-                view.Shadow.sprite = CardArt.Rounded;
-                view.Shadow.type = Image.Type.Sliced;
-                UIFactory.Place(view.Shadow.rectTransform, center, pos + new Vector2(0f, -16f), CardSize);
+        /// <summary>One card, empty. ShowUpgradeChoices fills it and puts it in its place. Points from its top-left corner.</summary>
+        private CardView CreateCard(Transform stage, int index)
+        {
+            var view = new CardView();
+            RectTransform root = UIFactory.CreateRect(stage, "Card" + index);
+            view.Group = root.gameObject.AddComponent<CanvasGroup>();
 
-                Button card = UIFactory.CreateButton(cardRow, "Card" + i, "", CardSize, Cream, Brown, 40, () => OnCardPicked(index));
-                UIFactory.Place((RectTransform)card.transform, center, pos, CardSize);
-                Image face = card.GetComponent<Image>();
-                face.sprite = CardArt.Rounded;
-                face.type = Image.Type.Sliced;
-                Destroy(card.GetComponentInChildren<Text>().gameObject); // the factory's centered label is not used
-                view.Button = card;
-                view.Group = card.gameObject.AddComponent<CanvasGroup>();
-                Transform c = card.transform;
+            const float corner = 30f; // canvas units, the same as in the card_front picture
+            Image shadow = UIFactory.AddSliced(root, "Shadow", "ui_fill", new Color(0.03f, 0.1f, 0.12f, 0.45f), corner);
+            PhoneStage.Put(shadow.rectTransform, 2f, 6f, CardWidth, CardHeight);
+            view.Window = UIFactory.AddSliced(root, "Window", "ui_fill", Color.white, corner);
+            view.Window.raycastTarget = true;
+            PhoneStage.Picture(root, "Front", "card_front", -2f, -1.5f, 120f, 228f);
+            view.Icon = PhoneStage.Picture(root, "Icon", "card_Jetpack", 10.5f, 6.5f, 95f, 95f);
 
-                view.Badge = UIFactory.CreateImage(c, "Badge", Color.white, Vector2.zero);
-                view.Badge.sprite = CardArt.Circle;
-                UIFactory.Place(view.Badge.rectTransform, top, new Vector2(0f, -40f), new Vector2(BadgeSize, BadgeSize));
+            view.Name = UIFactory.CreateTitle(root, "Name", "", 44, UIFactory.Ink);
+            PhoneStage.PutText(view.Name, CardWidth * 0.5f, 131f, CardWidth);
+            view.Pearls = new Image[MaxPearls];
+            for (int d = 0; d < MaxPearls; d++) view.Pearls[d] = UIFactory.CreateImage(root, "Pearl" + d, Color.white, Vector2.zero);
+            view.Desc = UIFactory.CreateText(root, "Desc", "", 32, UIFactory.BrownLight, TextAnchor.UpperCenter);
+            PhoneStage.Put(view.Desc.rectTransform, 6f, 161f, CardWidth - 12f, 60f);
+            view.NewTag = PhoneStage.Picture(root, "NewTag", "card_new", 73.4f, -20.6f, 47.2f, 47.2f, -10f);
 
-                view.Icon = UIFactory.CreateImage(view.Badge.transform, "Icon", Color.white, Vector2.zero);
-                view.Icon.preserveAspect = true;
-                UIFactory.Place(view.Icon.rectTransform, center, Vector2.zero, new Vector2(BadgeSize * 0.82f, BadgeSize * 0.82f));
-
-                view.Name = UIFactory.CreateText(c, "Name", "", 46, Brown, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Place(view.Name.rectTransform, top, new Vector2(0f, -310f), new Vector2(CardSize.x - 30f, 110f));
-                view.Name.lineSpacing = 0.9f;
-
-                view.Dots = new Image[MaxDots];
-                view.DotRings = new Image[MaxDots];
-                for (int d = 0; d < MaxDots; d++)
-                {
-                    view.DotRings[d] = UIFactory.CreateImage(c, "DotRing" + d, DotRing, Vector2.zero);
-                    view.DotRings[d].sprite = CardArt.Circle;
-                    view.Dots[d] = UIFactory.CreateImage(c, "Dot" + d, DotOff, Vector2.zero);
-                    view.Dots[d].sprite = CardArt.Circle;
-                }
-
-                view.Desc = UIFactory.CreateText(c, "Desc", "", 34, BrownLight, TextAnchor.UpperCenter);
-                UIFactory.Place(view.Desc.rectTransform, top, new Vector2(0f, -470f), new Vector2(CardSize.x - 40f, 165f));
-                view.Desc.lineSpacing = 0.95f;
-
-                view.NewTag = UIFactory.CreateImage(c, "NewTag", Pink, Vector2.zero);
-                view.NewTag.sprite = CardArt.Rounded;
-                view.NewTag.type = Image.Type.Sliced;
-                UIFactory.Place(view.NewTag.rectTransform, new Vector2(1f, 1f), new Vector2(18f, 24f), new Vector2(124f, 58f));
-                Text newText = UIFactory.CreateText(view.NewTag.transform, "Label", "NEW", 32, Color.white, TextAnchor.MiddleCenter, FontStyle.Bold);
-                UIFactory.Stretch(newText.rectTransform);
-
-                cards[i] = view;
-            }
+            view.Button = root.gameObject.AddComponent<Button>();
+            view.Button.targetGraphic = view.Window;
+            view.Button.onClick.AddListener(() => OnCardPicked(index));
+            return view;
         }
 
         /// <summary>Rolls up to 3 cards and fills the card views. Returns false when every card is maxed (no picker then).</summary>
@@ -439,48 +349,39 @@ namespace MeoShip.UI
                 CardView view = cards[i];
                 bool used = i < shown;
                 view.Button.gameObject.SetActive(used);
-                view.Shadow.gameObject.SetActive(used);
                 if (!used) continue;
 
-                // Center the row when fewer than 3 cards are left.
-                Vector2 pos = new Vector2((i - (shown - 1) * 0.5f) * CardSpacing, CardY);
-                ((RectTransform)view.Button.transform).anchoredPosition = pos;
-                view.Shadow.rectTransform.anchoredPosition = pos + new Vector2(0f, -16f);
+                // The row is centered; the cards beside the middle hang a little lower and lean outward.
+                float side = i - (shown - 1) * 0.5f;
+                var root = (RectTransform)view.Button.transform;
+                PhoneStage.Put(root, 195f + side * CardStep - CardWidth * 0.5f, CardTop + Mathf.Abs(side) * 4f, CardWidth, CardHeight);
+                root.localRotation = Quaternion.Euler(0f, 0f, -side * CardTurn);
 
                 UpgradeCard card = Upgrades.Get(cardChoices[i]);
                 int owned = Upgrades.Level(card.Type);
-                int next = owned + 1;
-
-                view.Badge.color = CardArt.BadgeColor(card.Type);
+                view.Window.color = CardArt.Tint(card.Type);
                 view.Icon.sprite = CardArt.Icon(card.Type);
                 view.Name.text = card.Title;
-                view.Desc.text = card.Describe(next);
+                view.Desc.text = card.Describe(owned + 1).Replace(" s ", "\u00A0s ").Replace(" s,", "\u00A0s,"); // never split "1.5 s"
                 view.NewTag.gameObject.SetActive(owned == 0);
-                LayoutDots(view, card.MaxLevel > 1 ? card.MaxLevel : 0, owned);
+                ShowPearls(view, card.MaxLevel, owned);
             }
 
-            FitCardRow();
             if (popRoutine != null) StopCoroutine(popRoutine);
             popRoutine = StartCoroutine(PopCards(shown));
             return shown > 0;
         }
 
-        /// <summary>One dot per level, centered: owned = pink, the level you are about to get = pink with a halo, rest = beige.</summary>
-        private static void LayoutDots(CardView view, int count, int owned)
+        /// <summary>One tapioca pearl per level: black = owned, pink with a ring = the level you are about to get, empty = later.</summary>
+        private static void ShowPearls(CardView view, int count, int owned)
         {
-            float startX = -(count - 1) * DotGap * 0.5f;
-            Vector2 top = new Vector2(0.5f, 1f);
-            for (int d = 0; d < MaxDots; d++)
+            for (int d = 0; d < MaxPearls; d++)
             {
-                bool used = d < count;
-                view.Dots[d].gameObject.SetActive(used);
-                view.DotRings[d].gameObject.SetActive(used && d == owned);
+                bool used = d < count && count > 1; // no pearls on a card with a single level
+                view.Pearls[d].gameObject.SetActive(used);
                 if (!used) continue;
-
-                Vector2 pos = new Vector2(startX + d * DotGap, -395f);
-                UIFactory.Place(view.Dots[d].rectTransform, top, pos, new Vector2(DotSize, DotSize));
-                UIFactory.Place(view.DotRings[d].rectTransform, top, pos + new Vector2(0f, 9f), new Vector2(DotSize + 18f, DotSize + 18f));
-                view.Dots[d].color = d <= owned ? Pink : DotOff;
+                view.Pearls[d].sprite = GameArt.Get(d < owned ? "card_pearl" : d == owned ? "card_pearl_next" : "card_pearl_empty");
+                PhoneStage.Put(view.Pearls[d].rectTransform, CardWidth * 0.5f + (d - (count - 1) * 0.5f) * PearlStep - 8f, 141f, 16f, 16f);
             }
         }
 
@@ -505,7 +406,6 @@ namespace MeoShip.UI
                     float s = Mathf.LerpUnclamped(0.55f, 1f, EaseOutBack(k));
                     cards[i].Button.transform.localScale = new Vector3(s, s, 1f);
                     cards[i].Group.alpha = k;
-                    cards[i].Shadow.color = new Color(CardShadow.r, CardShadow.g, CardShadow.b, CardShadow.a * k);
                 }
                 yield return null;
             }
@@ -518,24 +418,12 @@ namespace MeoShip.UI
             return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
         }
 
-        /// <summary>
-        /// Narrow phones (e.g. iPhone 13, 19.5:9) are less than 1080 canvas units wide, so the 3 cards would be cut
-        /// at the edges. Scale the row down until it fits with a small margin.
-        /// </summary>
-        private void FitCardRow()
-        {
-            float canvasWidth = ((RectTransform)cardRow.parent).rect.width;
-            float needed = CardSpacing * (CardCount - 1) + CardSize.x + 60f;
-            float scale = canvasWidth > 0f ? Mathf.Min(1f, canvasWidth / needed) : 1f;
-            cardRow.localScale = new Vector3(scale, scale, 1f);
-        }
-
         /// <summary>While Playing: every PickEveryHeight climbed, pause the game and open the picker.</summary>
         private void Update()
         {
             // Menu cat bobs gently (real time, so it also moves while paused).
-            if (menuCat != null && menuPanel.activeSelf)
-                menuCat.anchoredPosition = new Vector2(0f, 120f + Mathf.Sin(Time.unscaledTime * 3.5f) * 18f);
+            if (menuPanel.activeSelf)
+                menuCat.anchoredPosition = menuCatHome + new Vector2(0f, Mathf.Sin(Time.unscaledTime * 3.5f) * 18f);
 
             FitHearts();
 
@@ -589,13 +477,13 @@ namespace MeoShip.UI
                     int score = scoreManager != null ? scoreManager.Score : lastScore;
                     bool newBest = score > bestAtRunStart;
                     goScoreText.text = score.ToString();
-                    goBestText.text = Mathf.Max(score, bestAtRunStart).ToString();
+                    goBestText.text = "Best " + Mathf.Max(score, bestAtRunStart);
                     goNewBest.SetActive(newBest);
                     break;
             }
         }
 
-        /// <summary>Updates hearts; flashes the HP box when HP went down.</summary>
+        /// <summary>Updates hearts; they blink and shake when HP went down.</summary>
         private void OnHealthChanged(int currentHp, int maxHp)
         {
             bool damaged = lastHp >= 0 ? currentHp < lastHp : currentHp < maxHp;
@@ -657,35 +545,33 @@ namespace MeoShip.UI
         private void ShowPanelFor(GameState state)
         {
             menuPanel.SetActive(state == GameState.Menu);
-            hudPanel.SetActive(state == GameState.Playing || state == GameState.GameOver); // HUD stays visible behind the Game Over card
+            hudPanel.SetActive(state == GameState.Playing);
             gameOverPanel.SetActive(state == GameState.GameOver);
             upgradePanel.SetActive(false);
         }
 
-        /// <summary>Shows maxHp hearts (the rest are hidden); lost hearts turn grey and faded.</summary>
+        /// <summary>Shows maxHp hearts (the rest are hidden); lost hearts are empty.</summary>
         private void SetHearts(int currentHp, int maxHp)
         {
-            bool art = hearts.Length > 0 && hearts[0].sprite != null;
             for (int i = 0; i < hearts.Length; i++)
             {
                 hearts[i].gameObject.SetActive(i < maxHp);
-                bool full = i < currentHp;
-                hearts[i].color = art ? (full ? Color.white : HeartLost) : (full ? HeartFull : HeartEmpty);
+                hearts[i].sprite = GameArt.Get(i < currentHp ? "ui_heart" : "ui_heart_empty");
             }
-            float width = HeartsWidth(Mathf.Clamp(maxHp, 1, hearts.Length));
-            hpRoot.sizeDelta = new Vector2(width, HudPillHeight);
+            heartRow.sizeDelta = new Vector2(HeartsWidth(Mathf.Clamp(maxHp, 1, hearts.Length)), HeartSize);
             FitHearts();
         }
 
-        /// <summary>Checked every frame: right after a Retry the canvas does not know its real size yet.</summary>
+        /// <summary>
+        /// With 5 hearts on a narrow phone the row would run into the score: shrink it to the free space on the left.
+        /// Checked every frame, because the score gets wider and the canvas does not know its real size right after a Retry.
+        /// </summary>
         private void FitHearts()
         {
-            // With 4–5 hearts on a narrow phone the pill would run into the score pill (300 wide, centered):
-            // shrink it to fit the space left of the score.
-            float half = ((RectTransform)hpRoot.parent).rect.width * 0.5f;
-            float room = half - 150f - 20f - HpBoxPosition.x;
-            float scale = room > 0f ? Mathf.Min(1f, room / hpRoot.sizeDelta.x) : 1f;
-            if (!Mathf.Approximately(hpRoot.localScale.x, scale)) hpRoot.localScale = new Vector3(scale, scale, 1f);
+            float half = ((RectTransform)heartRow.parent).rect.width * 0.5f;
+            float room = half - scoreText.preferredWidth * 0.5f - HeartsToScore - HeartsPosition.x;
+            float scale = room > 0f ? Mathf.Min(1f, room / heartRow.sizeDelta.x) : 1f;
+            if (!Mathf.Approximately(heartRow.localScale.x, scale)) heartRow.localScale = new Vector3(scale, scale, 1f);
         }
 
         private int GetBestScore()
@@ -705,20 +591,16 @@ namespace MeoShip.UI
             muteIcon.sprite = GameArt.Get(muted ? "ui_sound_off" : "ui_sound_on");
         }
 
-        /// <summary>Damage feedback: the HP box blinks red/cream and shakes a little (unscaled time).</summary>
+        /// <summary>Damage feedback: the hearts blink and shake a little (unscaled time).</summary>
         private IEnumerator FlashHp()
         {
-            RectTransform rt = hpRoot;
-            Vector2 basePos = HpBoxPosition; // fixed rest position, safe even if a previous flash was interrupted
-            Color flashColor = new Color(1f, 0.45f, 0.45f, 1f);
-
             for (int i = 0; i < 4; i++)
             {
-                hpBox.color = flashColor;
-                rt.anchoredPosition = basePos + new Vector2(i % 2 == 0 ? 12f : -12f, 0f);
+                heartGroup.alpha = 0.2f;
+                heartRow.anchoredPosition = HeartsPosition + new Vector2(i % 2 == 0 ? 12f : -12f, 0f);
                 yield return new WaitForSecondsRealtime(0.07f);
-                hpBox.color = Cream;
-                rt.anchoredPosition = basePos;
+                heartGroup.alpha = 1f;
+                heartRow.anchoredPosition = HeartsPosition; // fixed rest position, safe even if a previous flash was interrupted
                 yield return new WaitForSecondsRealtime(0.07f);
             }
             flashRoutine = null;

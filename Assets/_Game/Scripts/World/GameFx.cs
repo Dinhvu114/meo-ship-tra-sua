@@ -7,18 +7,25 @@ namespace MeoShip.World
 {
     /// <summary>
     /// Particle effects and screen shake, driven only by GameEvents (no gameplay code calls it):
-    ///   bounce → dust puffs under the cat;  boba picked → sparkles;  enemy stomped → yellow star burst + small shake;
-    ///   heart lost → grey puffs + strong shake;  breakable platform → cardboard pieces fall;  jetpack → flame trail.
+    ///   bounce → white puffs under the cat and a short trail while it goes up;  boba picked → sparkles;
+    ///   enemy stomped → yellow star burst + small shake;
+    ///   heart lost → pink puffs + strong shake;  breakable platform → cardboard pieces fall;  jetpack → flame trail.
     /// Each effect is one ParticleSystem built in code; we call Emit with a position and velocity per particle,
     /// so there is no emission loop to manage. It adds itself on every scene load, so the scene file is unchanged.
     /// </summary>
     public class GameFx : MonoBehaviour
     {
+        private static readonly Color Gold = new Color32(0xf4, 0xb9, 0x3a, 0xff), Pink = new Color32(0xe8, 0x55, 0x6f, 0xff);
+        private static readonly Color Box = new Color32(0xdb, 0xa4, 0x68, 0xff), Tape = new Color32(0xf6, 0xe3, 0xb8, 0xff);
+        private static readonly Color Flame = new Color32(0xff, 0x9a, 0x2e, 0xff), FlameCore = new Color32(0xff, 0xe5, 0x8a, 0xff);
+        private const float FeetBelowCenter = 0.38f;   // the cat's paws, in world units
+        private const float TrailSpeed = 7f;           // the cat leaves a trail while it goes up faster than this
+
         private ParticleSystem dust, sparkle, stars, hurt, cardboard, flame;
         private PlayerController player;
         private CameraFollow cameraFollow;
         private int lastHp = -1;
-        private float flameTimer;
+        private float trailTimer;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Install()
@@ -78,17 +85,17 @@ namespace MeoShip.World
         private void OnJumped()
         {
             if (Player == null) return;
-            Vector3 feet = Player.transform.position + Vector3.down * 0.45f;
+            Vector3 feet = Player.transform.position + Vector3.down * FeetBelowCenter;
             for (int i = 0; i < 8; i++)
             {
                 float side = i % 2 == 0 ? -1f : 1f;
                 Emit(dust, feet + new Vector3(side * Random.Range(0f, 0.25f), 0f, 0f),
                     new Vector2(side * Random.Range(1f, 2.4f), Random.Range(0.1f, 0.8f)),
-                    Random.Range(0.22f, 0.38f), new Color(0.9f, 0.76f, 0.6f, 0.95f)); // warm tan, visible on the cream sky
+                    Random.Range(0.2f, 0.34f), new Color(1f, 1f, 1f, 0.9f));
             }
         }
 
-        /// <summary>Yellow and pink sparkles around the cat when a boba cup is picked.</summary>
+        /// <summary>Gold and pink sparkles around the cat when a boba cup is picked.</summary>
         private void OnBoba(int value)
         {
             if (Player == null) return;
@@ -96,24 +103,23 @@ namespace MeoShip.World
             for (int i = 0; i < 10; i++)
             {
                 Vector2 dir = Random.insideUnitCircle.normalized;
-                Color c = i % 2 == 0 ? new Color(1f, 0.85f, 0.35f) : new Color(1f, 0.6f, 0.72f);
-                Emit(sparkle, at, dir * Random.Range(1.5f, 3f), Random.Range(0.3f, 0.45f), c, Random.Range(0f, 360f));
+                Emit(sparkle, at, dir * Random.Range(1.5f, 3f), Random.Range(0.32f, 0.5f), i % 2 == 0 ? Gold : Pink, Random.Range(0f, 360f));
             }
         }
 
-        /// <summary>White star burst on the stomped enemy and a small shake.</summary>
+        /// <summary>Gold and white star burst on the stomped enemy and a small shake.</summary>
         private void OnStomp(Vector3 at)
         {
             for (int i = 0; i < 12; i++)
             {
                 float a = i / 12f * Mathf.PI * 2f;
                 Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                Emit(stars, at, dir * Random.Range(2.5f, 4f), Random.Range(0.3f, 0.45f), new Color(1f, 0.9f, 0.4f), Random.Range(0f, 360f));
+                Emit(stars, at, dir * Random.Range(2.5f, 4f), Random.Range(0.34f, 0.5f), i % 3 == 0 ? Color.white : Gold, Random.Range(0f, 360f));
             }
             Shake(0.12f, 0.15f);
         }
 
-        /// <summary>Losing a heart: grey puffs and a strong shake. Gaining hearts (Extra Heart, restart) does nothing.</summary>
+        /// <summary>Losing a heart: pink and white puffs and a strong shake. Gaining hearts (Extra Heart, restart) does nothing.</summary>
         private void OnHealth(int current, int max)
         {
             bool lost = lastHp >= 0 && current < lastHp;
@@ -121,8 +127,7 @@ namespace MeoShip.World
             if (!lost || Player == null) return;
             Vector3 at = Player.transform.position;
             for (int i = 0; i < 12; i++)
-                Emit(hurt, at, Random.insideUnitCircle.normalized * Random.Range(2f, 3.5f), Random.Range(0.25f, 0.45f),
-                    new Color(0.55f, 0.5f, 0.5f, 0.8f));
+                Emit(hurt, at, Random.insideUnitCircle.normalized * Random.Range(2f, 3.5f), Random.Range(0.2f, 0.36f), i % 3 == 0 ? Color.white : Pink);
             Shake(0.35f, 0.3f);
         }
 
@@ -132,24 +137,38 @@ namespace MeoShip.World
             for (int i = 0; i < 12; i++)
             {
                 Vector3 p = at + new Vector3(Random.Range(-0.5f, 0.5f) * width, 0f, 0f);
-                Color c = i % 3 == 0 ? new Color(0.95f, 0.83f, 0.65f) : new Color(0.89f, 0.7f, 0.49f);
-                Emit(cardboard, p, new Vector2(Random.Range(-1.5f, 1.5f), Random.Range(0.5f, 2.5f)), Random.Range(0.14f, 0.24f), c,
-                    Random.Range(0f, 360f));
+                Emit(cardboard, p, new Vector2(Random.Range(-1.5f, 1.5f), Random.Range(0.5f, 2.5f)), Random.Range(0.14f, 0.24f),
+                    i % 3 == 0 ? Tape : Box, Random.Range(0f, 360f));
             }
         }
 
-        /// <summary>Jetpack: a flame trail under the backpack while flying.</summary>
         private void Update()
         {
-            if (Player == null || !Player.IsFlying) return;
-            flameTimer -= Time.deltaTime;
-            if (flameTimer > 0f) return;
-            flameTimer = 0.02f;
+            if (Player == null) return;
+            if (Player.IsFlying) FlameTrail();
+            else if (Player.Body != null && Player.Body.linearVelocity.y > TrailSpeed) JumpTrail();
+        }
+
+        /// <summary>Jetpack: flames under the delivery box while flying.</summary>
+        private void FlameTrail()
+        {
             var sr = Player.GetComponentInChildren<SpriteRenderer>();
-            float backX = sr != null && sr.flipX ? 0.4f : -0.4f;   // the backpack is on the cat's back
+            float backX = sr != null && sr.flipX ? 0.32f : -0.32f;   // the box is on the cat's back
             Vector3 at = Player.transform.position + new Vector3(backX, -0.45f, 0f);
-            Color c = Random.value < 0.5f ? new Color(1f, 0.7f, 0.28f) : new Color(1f, 0.95f, 0.6f);
-            Emit(flame, at, new Vector2(Random.Range(-0.4f, 0.4f), Random.Range(-4f, -2.5f)), Random.Range(0.2f, 0.32f), c);
+            Vector3 sinceLastFrame = Player.Body.linearVelocity * Time.deltaTime; // spread over it, so the trail has no gaps
+            for (int i = 0; i < 2; i++)
+                Emit(flame, at - sinceLastFrame * Random.value, new Vector2(Random.Range(-0.4f, 0.4f), Random.Range(-4f, -2.5f)),
+                    Random.Range(0.2f, 0.34f), i == 0 ? Flame : FlameCore);
+        }
+
+        /// <summary>A few white puffs behind the cat on the first half of a jump.</summary>
+        private void JumpTrail()
+        {
+            trailTimer -= Time.deltaTime;
+            if (trailTimer > 0f) return;
+            trailTimer = 0.06f;
+            Vector3 at = Player.transform.position + new Vector3(Random.Range(-0.08f, 0.08f), -FeetBelowCenter - 0.15f, 0f);
+            Emit(dust, at, Vector2.zero, Random.Range(0.16f, 0.26f), new Color(1f, 1f, 1f, 0.75f));
         }
 
         // ------------------------------------------------------------------ helpers
@@ -214,7 +233,7 @@ namespace MeoShip.World
             return ps;
         }
 
-        /// <summary>White soft round dot (alpha falls off at the edge).</summary>
+        /// <summary>White round dot with a clean edge, like the flat drawings.</summary>
         private static Texture2D MakeDot(int size)
         {
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
@@ -223,7 +242,7 @@ namespace MeoShip.World
                 for (int x = 0; x < size; x++)
                 {
                     float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(r, r)) / r;
-                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * 3f)));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01((1f - d) * r * 0.7f)));
                 }
             tex.Apply();
             return tex;
